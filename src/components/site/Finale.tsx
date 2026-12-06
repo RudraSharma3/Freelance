@@ -36,8 +36,7 @@ export default function Finale() {
     <section
       ref={ref}
       id="contact"
-      className="flex min-h-svh flex-col justify-center border-t border-border py-24 text-center"
-      style={{ background: "color-mix(in srgb, var(--accent-soft) 55%, var(--bg))" }}
+      className="ombre-deep flex flex-col justify-center py-20 text-center sm:py-24"
     >
       <div className="wrap">
         <motion.p className="eyebrow" {...show(0.1)}>

@@ -5,7 +5,7 @@ import { startProject } from "@/lib/intake";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  primary: "bg-accent text-white hover:bg-accent-strong",
+  primary: "ombre-button bg-accent text-white shadow-[0_10px_24px_-14px_rgba(169,50,22,0.7)] hover:brightness-110",
   dark: "bg-text-primary text-white hover:bg-black",
   quiet: "border border-border-strong text-text-primary hover:border-text-primary",
 };
