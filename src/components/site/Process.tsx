@@ -1,15 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { PROCESS_STEPS } from "@/data/process";
 import Reveal from "@/components/site/Reveal";
 import RoleTag from "@/components/site/RoleTag";
+import { useReduce } from "@/lib/motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** How a project goes: the intro sticks on the left; each step lands with who's responsible for it. */
 export default function Process() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   return (
     <section id="process" className="section bg-bg-elevated">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
