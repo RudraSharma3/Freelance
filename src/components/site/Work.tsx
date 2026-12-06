@@ -41,7 +41,7 @@ export default function Work() {
   };
 
   return (
-    <section id="work" className="section">
+    <section id="work" className="section ombre-up">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">

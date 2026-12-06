@@ -17,7 +17,7 @@ const CONTENTS = [
 /** First screen. Plays its sequence once on load: label, headline, a line drawing in, then the rest. */
 export default function Opening() {
   return (
-    <section id="top" className="relative flex min-h-svh flex-col justify-center pb-24 pt-28">
+    <section id="top" className="ombre-hero relative flex min-h-svh flex-col justify-center pb-20 pt-28">
       <div className="wrap">
         <p className="eyebrow rise text-balance" style={d(0.3)}>
           Independent design &amp; engineering studio
@@ -33,9 +33,8 @@ export default function Opening() {
         <div className="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
           <div>
             <p className="rise max-w-[38rem] text-lg leading-relaxed text-text-secondary sm:text-xl" style={d(1.2)}>
-              Design, development and testing under one roof, with AI and data engineering in-house. We build websites and
-              web apps, clean up data, automate the work nobody should do by hand, and write resumes and LinkedIn profiles
-              built around results.
+              A small freelance team. Design, development and testing under one roof, with AI and data work when a project
+              needs it. Websites and apps, college projects, data cleanup and automation, resumes and LinkedIn.
             </p>
             <div className="rise mt-8 flex flex-wrap items-center gap-3" style={d(1.45)}>
               <StartButton size="lg" from="hero">

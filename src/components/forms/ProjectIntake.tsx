@@ -116,7 +116,7 @@ export default function ProjectIntake() {
   }
 
   return (
-    <section id="start" className="section">
+    <section id="start" className="section ombre-white">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-5">
           <p className="eyebrow">05 · Start a project</p>

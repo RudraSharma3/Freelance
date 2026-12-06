@@ -106,8 +106,37 @@ body {
 }
 
 .section {
-  padding-block: clamp(4.5rem, 9vw, 7.5rem);
-  border-top: 1px solid var(--border);
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+/* -------- ombré: soft vertical colour fades so sections melt into each other -------- */
+:root {
+  --tint: #fbebe4; /* light vermilion wash */
+  --tint-deep: #f6d8cc;
+}
+.ombre-down {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--tint) 100%);
+}
+.ombre-up {
+  background: linear-gradient(180deg, var(--tint) 0%, var(--bg) 100%);
+}
+.ombre-white {
+  background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+}
+.ombre-hero {
+  background:
+    radial-gradient(70% 60% at 92% 100%, var(--tint-deep) 0%, rgba(246, 216, 204, 0) 70%),
+    radial-gradient(50% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    var(--bg);
+}
+.ombre-deep {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--tint) 55%, var(--tint-deep) 100%);
+}
+.ombre-footer {
+  background: linear-gradient(180deg, var(--tint-deep) 0%, var(--tint) 35%, var(--bg) 100%);
+}
+.ombre-button {
+  background-image: linear-gradient(135deg, #cf4220 0%, #a93216 100%);
 }
 
 /* -------- opening sequence: plays once on load -------- */
