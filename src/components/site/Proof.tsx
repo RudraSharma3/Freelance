@@ -14,8 +14,8 @@ const STANDARDS = [
 
 export default function Proof() {
   return (
-    <section id="standards" className="border-t border-border bg-bg-elevated">
-      <div className="wrap grid gap-10 py-16 sm:py-20 lg:grid-cols-12 lg:gap-8">
+    <section id="standards" className="ombre-up">
+      <div className="wrap grid gap-10 py-14 sm:py-16 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-4">
           <p className="eyebrow">What every project gets</p>
           <h2 className="mt-5 font-display text-[clamp(2rem,3.6vw,2.8rem)] font-bold leading-[1.04] tracking-[-0.03em]">

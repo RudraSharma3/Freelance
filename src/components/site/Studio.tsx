@@ -49,7 +49,7 @@ export default function Studio() {
   const close = useCallback(() => setActive(null), []);
 
   return (
-    <section id="studio" className="section">
+    <section id="studio" className="section ombre-down">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">

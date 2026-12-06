@@ -12,7 +12,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export default function Process() {
   const reduce = useReduce();
   return (
-    <section id="process" className="section bg-bg-elevated">
+    <section id="process" className="section ombre-up">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <Reveal className="lg:sticky lg:top-28">
