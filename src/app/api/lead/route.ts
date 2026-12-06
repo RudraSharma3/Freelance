@@ -70,7 +70,7 @@ export async function POST(req: Request) {
 
   // 3. Return success if email was sent or in development fallback mode
   if (emailResult.sent) {
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, confirmed: emailResult.confirmed });
   }
 
   // If email was explicitly configured but failed to deliver:
