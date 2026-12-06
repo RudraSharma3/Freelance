@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { PROBLEMS } from "@/data/problems";
 import { serviceById, type ServiceId } from "@/data/services";
 import Reveal from "@/components/site/Reveal";
@@ -9,6 +9,7 @@ import Sheet from "@/components/site/Sheet";
 import RoleTag from "@/components/site/RoleTag";
 import ServiceDetail from "@/components/site/ServiceDetail";
 import { track } from "@/lib/analytics";
+import { useReduce } from "@/lib/motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 /** Header and rows share one grid so the columns line up. */
@@ -20,7 +21,7 @@ const COLS = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 sm:grid-cols-[minmax(0
  * who picks it up; the role stamps land a beat after the row.
  */
 export default function Brief() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const [active, setActive] = useState<ServiceId | null>(null);
   const close = useCallback(() => setActive(null), []);
 
@@ -32,7 +33,7 @@ export default function Brief() {
   const service = active ? serviceById(active) : null;
 
   return (
-    <section id="start-here" className="section">
+    <section id="start-here" className="section ombre-up">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <Reveal className="lg:sticky lg:top-28">
@@ -41,8 +42,8 @@ export default function Brief() {
               What are you trying to solve?
             </h2>
             <p className="mt-6 max-w-[30rem] text-lg leading-relaxed text-text-secondary">
-              Find the line that sounds like you. Open it to see what we&apos;d do, what you get, and which part of the team
-              picks it up.
+              Find the line closest to your situation. Each one opens to show what we&apos;d do, what you get, and who on our
+              side handles it.
             </p>
           </Reveal>
         </div>
@@ -50,7 +51,7 @@ export default function Brief() {
         <div className="lg:col-span-7">
           <Reveal>
             <article className="overflow-hidden rounded-[24px] border border-border bg-bg-elevated">
-              <header className={`${COLS} border-b border-border bg-bg px-4 py-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-tertiary sm:px-6`}>
+              <header className={`${COLS} border-b border-border bg-bg px-4 py-3.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-text-tertiary sm:px-6`}>
                 <span>You say</span>
                 <span className="hidden sm:block">What it becomes</span>
                 <span className="text-right">Who picks it up</span>
@@ -75,7 +76,9 @@ export default function Brief() {
                       </span>
                       <span className="col-span-2 row-start-2 text-[15px] text-text-secondary sm:col-span-1 sm:row-start-auto sm:pt-1">
                         {p.label}
-                        <span className="ml-1.5 inline-block text-accent transition-transform group-hover:translate-x-1" aria-hidden>
+                        {/* non-breaking space keeps the arrow on the same line as the last word */}
+                        {"\u00a0"}
+                        <span className="inline-block text-accent transition-transform group-hover:translate-x-1" aria-hidden>
                           →
                         </span>
                       </span>

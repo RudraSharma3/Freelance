@@ -1,16 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { LINKS } from "@/data/config";
 import StartButton, { LinkButton } from "@/components/site/StartButton";
 import { track } from "@/lib/analytics";
+import { useReduce } from "@/lib/motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** The closing screen. Its sequence plays once it's mostly on screen. */
 export default function Finale() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.45 });
   const [copied, setCopied] = useState(false);
@@ -35,8 +36,7 @@ export default function Finale() {
     <section
       ref={ref}
       id="contact"
-      className="flex min-h-svh flex-col justify-center border-t border-border py-24 text-center"
-      style={{ background: "color-mix(in srgb, var(--accent-soft) 55%, var(--bg))" }}
+      className="ombre-deep flex flex-col justify-center py-20 text-center sm:py-24"
     >
       <div className="wrap">
         <motion.p className="eyebrow" {...show(0.1)}>
@@ -66,11 +66,11 @@ export default function Finale() {
           </LinkButton>
         </motion.div>
         <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[15px]" {...show(1.8)}>
-          <a href={`mailto:${LINKS.email}`} className="border-b border-accent pb-0.5 font-medium hover:text-accent-strong">
-            {LINKS.email}
+          <a href={`mailto:${LINKS.email}`} className="inline-flex min-h-11 items-center font-medium hover:text-accent-strong">
+            <span className="border-b border-accent pb-0.5">Email us</span>
           </a>
-          <button type="button" onClick={copy} className="rounded-full border border-border-strong px-3 py-1 text-sm font-medium hover:border-text-primary">
-            {copied ? "Copied" : "Copy email"}
+          <button type="button" onClick={copy} className="inline-flex h-10 items-center rounded-full border border-border-strong px-4 text-sm font-medium hover:border-text-primary">
+            {copied ? "Email address copied" : "Copy email address"}
           </button>
         </motion.div>
       </div>

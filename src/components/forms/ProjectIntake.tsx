@@ -13,7 +13,7 @@ const NEEDS = [
   "Website / web app",
   "UI/UX design",
   "Portfolio",
-  "College project",
+  "Academic project",
   "Data",
   "AI / ML",
   "Automation",
@@ -101,7 +101,7 @@ export default function ProjectIntake() {
         } else if (data.message) {
           setError(data.message);
         } else {
-          setError("Something went wrong — try again.");
+          setError("Something went wrong on our side. Please try again, or email us directly.");
         }
         setSubmitting(false);
         return;
@@ -109,14 +109,14 @@ export default function ProjectIntake() {
       track("form_submitted", { need });
       goNext(4 as Step, 5);
     } catch {
-      setError("Something went wrong — try again.");
+      setError("We couldn't reach the server. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <section id="start" className="section">
+    <section id="start" className="section ombre-white">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-5">
           <p className="eyebrow">05 · Start a project</p>
