@@ -1,7 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useReduce } from "@/lib/motion";
 
 /**
  * The "click to see more" view: slides up over the page. Esc or the backdrop
@@ -18,7 +19,7 @@ export default function Sheet({
   label: string;
   children: ReactNode;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -64,12 +65,8 @@ export default function Sheet({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <button
-            aria-label="Close"
-            tabIndex={-1}
-            className="absolute inset-0 cursor-default bg-[#16161a]/30 backdrop-blur-[3px]"
-            onClick={onClose}
-          />
+          {/* Backdrop: clicking it closes the sheet. Hidden from assistive tech, which uses the Close button. */}
+          <div aria-hidden className="absolute inset-0 bg-[#16161a]/30 backdrop-blur-[3px]" onClick={onClose} />
           <motion.div
             ref={panelRef}
             role="dialog"

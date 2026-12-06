@@ -17,10 +17,10 @@ const CONTENTS = [
 /** First screen. Plays its sequence once on load: label, headline, a line drawing in, then the rest. */
 export default function Opening() {
   return (
-    <section id="top" className="relative flex min-h-svh flex-col justify-center pb-24 pt-28">
+    <section id="top" className="ombre-hero relative flex min-h-svh flex-col justify-center pb-20 pt-28">
       <div className="wrap">
-        <p className="eyebrow rise" style={d(0.3)}>
-          Freelance studio · Working remotely
+        <p className="eyebrow rise text-balance" style={d(0.3)}>
+          Independent design &amp; engineering studio
         </p>
         <h1
           className="rise mt-6 max-w-[16ch] font-display text-[clamp(3.1rem,9vw,7.75rem)] font-bold leading-[0.92] tracking-[-0.035em]"
@@ -33,8 +33,8 @@ export default function Opening() {
         <div className="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
           <div>
             <p className="rise max-w-[38rem] text-lg leading-relaxed text-text-secondary sm:text-xl" style={d(1.2)}>
-              A small freelance team. Design, development and testing under one roof, with AI and data work when a
-              project needs it. Websites and apps, college projects, data cleanup and automation, resumes and LinkedIn.
+              A small freelance team. Design, development and testing under one roof, with AI and data work when a project
+              needs it. Websites and apps, college projects, data cleanup and automation, resumes and LinkedIn.
             </p>
             <div className="rise mt-8 flex flex-wrap items-center gap-3" style={d(1.45)}>
               <StartButton size="lg" from="hero">
@@ -44,13 +44,13 @@ export default function Opening() {
                 </span>
               </StartButton>
               <LinkButton href="#services" size="lg">
-                See what we do
+                See services
               </LinkButton>
             </div>
             <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-text-secondary" style={d(1.7)}>
               <span className="inline-flex items-center gap-2.5">
                 <i className="ping relative h-2 w-2 rounded-full bg-signal text-signal" aria-hidden />
-                Taking new projects
+                Booking new projects
               </span>
               <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
                 {DISCIPLINES.slice(0, 4).map((x) => (

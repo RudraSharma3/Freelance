@@ -25,7 +25,7 @@ export default function Services() {
   };
 
   return (
-    <section id="services" className="section">
+    <section id="services" className="section ombre-down">
       <div className="wrap">
         <Reveal className="max-w-3xl">
           <p className="eyebrow">02 · Services</p>
@@ -37,7 +37,7 @@ export default function Services() {
           </p>
         </Reveal>
 
-        <ol className="mt-16 grid gap-20 lg:mt-20 lg:gap-28">
+        <ol className="mt-12 grid gap-14 lg:mt-14 lg:gap-20">
           {SERVICE_GROUPS.map((g, i) => {
             const flip = i % 2 === 1;
             const roles = [...new Set(g.services.flatMap((s) => serviceById(s).roles))] as DisciplineId[];

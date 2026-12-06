@@ -16,7 +16,7 @@ import crypto from "crypto";
  * hours regardless.
  */
 
-const COOKIE_NAME = "rudra_admin_session";
+const COOKIE_NAME = "bb_admin_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
 
 function hash(input: string): Buffer {

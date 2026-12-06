@@ -5,7 +5,7 @@ import { startProject } from "@/lib/intake";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  primary: "bg-accent text-white hover:bg-accent-strong",
+  primary: "ombre-button bg-accent text-white shadow-[0_10px_24px_-14px_rgba(169,50,22,0.7)] hover:brightness-110",
   dark: "bg-text-primary text-white hover:bg-black",
   quiet: "border border-border-strong text-text-primary hover:border-text-primary",
 };
@@ -28,7 +28,7 @@ export default function StartButton({
   className?: string;
   onClick?: () => void;
 }) {
-  const sizes = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
+  const sizes = { sm: "h-10 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
   return (
     <button
       type="button"
@@ -66,7 +66,7 @@ export function LinkButton({
   className?: string;
   onClick?: () => void;
 }) {
-  const sizes = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
+  const sizes = { sm: "h-10 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
   return (
     <a
       href={href}
