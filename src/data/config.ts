@@ -11,8 +11,7 @@ export const SITE = {
   role: "Design, development, testing, AI and data",
   tagline: "You bring the problem. We build the fix.",
   description:
-    "Brief & Build is a small freelance team. Design, development and testing under one roof, with AI and data engineering when a project needs it: websites and apps, college projects, data cleanup and automation, resumes and LinkedIn.",
-  peopleHelped: 13, // update this single number when it changes
+    "Brief & Build is an independent studio for design, development and testing, with AI and data engineering in-house: websites and web apps, data and automation, academic projects, resumes and LinkedIn profiles.",
   // Set NEXT_PUBLIC_SITE_URL once you have a domain
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://freelance-kappa-orpin.vercel.app",
 };

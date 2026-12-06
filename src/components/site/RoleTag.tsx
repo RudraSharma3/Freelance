@@ -6,7 +6,7 @@ export default function RoleTag({ id, className }: { id: DisciplineId; className
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-bg-elevated px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-bg-elevated px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-text-secondary",
         className
       )}
     >

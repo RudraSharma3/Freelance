@@ -5,6 +5,7 @@ import "./globals.css";
 import { SITE, LINKS } from "@/data/config";
 import PageViewTracker from "@/components/PageViewTracker";
 import EasterEgg from "@/components/easter-egg/EasterEgg";
+import MotionRoot from "@/components/site/MotionRoot";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     "website design",
     "UI/UX design",
     "app testing QA",
-    "college project development",
+    "academic project development",
     "data cleaning",
     "automation services",
     "AI project development",
@@ -82,7 +83,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <PageViewTracker />
-        {children}
+        {/* Without JavaScript the scroll animations never run, so show everything as-is. */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <MotionRoot>{children}</MotionRoot>
         <EasterEgg />
         {/* Vercel Analytics: a supplementary, edge-collected reliability
             check alongside the custom dashboard — see README "Analytics

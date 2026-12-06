@@ -1,8 +1,33 @@
 import type { UtmParams } from "@/types/analytics";
 
-const STORAGE_KEY = "rudra_utm_attribution";
-const VISITOR_KEY = "rudra_visitor_id";
-const SESSION_KEY = "rudra_session_id";
+const STORAGE_KEY = "bb_utm_attribution";
+const VISITOR_KEY = "bb_visitor_id";
+const SESSION_KEY = "bb_session_id";
+
+/**
+ * Storage can be unavailable (private browsing, blocked site data) and then
+ * throws. Analytics must never break the page, so every access is guarded and
+ * falls back to an in-memory value for the rest of the visit.
+ */
+const memory = new Map<string, string>();
+
+function read(store: "local" | "session", key: string): string | null {
+  try {
+    const s = store === "local" ? window.localStorage : window.sessionStorage;
+    return s.getItem(key);
+  } catch {
+    return memory.get(key) ?? null;
+  }
+}
+
+function write(store: "local" | "session", key: string, value: string) {
+  memory.set(key, value);
+  try {
+    (store === "local" ? window.localStorage : window.sessionStorage).setItem(key, value);
+  } catch {
+    // storage blocked: the in-memory copy is enough for this visit
+  }
+}
 
 const UTM_KEYS: (keyof UtmParams)[] = [
   "utm_source",
@@ -27,10 +52,10 @@ export function captureUtm(): UtmParams | undefined {
     }
   }
 
-  const existing = window.localStorage.getItem(STORAGE_KEY);
+  const existing = read("local", STORAGE_KEY);
 
   if (found) {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fromUrl));
+    write("local", STORAGE_KEY, JSON.stringify(fromUrl));
     return fromUrl;
   }
 
@@ -46,16 +71,16 @@ export function captureUtm(): UtmParams | undefined {
 }
 
 function randomId(): string {
-  return crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
 }
 
 /** Stable per-browser id, persisted in localStorage (no PII, no fingerprinting). */
 export function getVisitorId(): string {
   if (typeof window === "undefined") return "server";
-  let id = window.localStorage.getItem(VISITOR_KEY);
+  let id = read("local", VISITOR_KEY);
   if (!id) {
     id = randomId();
-    window.localStorage.setItem(VISITOR_KEY, id);
+    write("local", VISITOR_KEY, id);
   }
   return id;
 }
@@ -63,10 +88,10 @@ export function getVisitorId(): string {
 /** Per-tab-session id, persisted in sessionStorage. */
 export function getSessionId(): string {
   if (typeof window === "undefined") return "server";
-  let id = window.sessionStorage.getItem(SESSION_KEY);
+  let id = read("session", SESSION_KEY);
   if (!id) {
     id = randomId();
-    window.sessionStorage.setItem(SESSION_KEY, id);
+    write("session", SESSION_KEY, id);
   }
   return id;
 }

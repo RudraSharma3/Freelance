@@ -17,7 +17,7 @@ The page scrolls like one story:
 2. **Start here** — the intro stays put on the left while a "brief" scrolls on the right; each
    problem row lands with the roles who pick it up.
 3. **Services** — four chapters alternating left and right, each with a drawn figure.
-4. **Proof** — the "people helped" number counts up.
+4. **What every project gets** — five standards the studio commits to (`src/components/site/Proof.tsx`).
 5. **Under one roof** — one card per discipline (design, development, testing, AI & data,
    content, project management); each opens a sheet. No individual profiles, on purpose.
 6. **Work** — hidden until `CASE_STUDIES` has client projects; then tabs by type cross-fade
@@ -246,7 +246,7 @@ won't durably record analytics or accept leads (see section 2). You'll see this 
 Open the browser console on the live (or local) site and run:
 
 ```js
-localStorage.setItem("rudra_analytics_test_mode", "1");
+localStorage.setItem("bb_analytics_test_mode", "1");
 ```
 
 Every event fired after that is marked `testMode: true`, logged to the console
@@ -254,7 +254,7 @@ Every event fired after that is marked `testMode: true`, logged to the console
 off with:
 
 ```js
-localStorage.removeItem("rudra_analytics_test_mode");
+localStorage.removeItem("bb_analytics_test_mode");
 ```
 
 Use this to click through the problem selector, case studies, the intake form, and outbound
@@ -332,19 +332,10 @@ else (resume link, other channels, etc).
 
 ---
 
-## 9. Public visitor counter
+## 9. Visit counts
 
-The footer shows a real, live number — e.g. "1.2K page views" — sourced from
-`GET /api/visits`, which counts stored `page_view` events. It is:
-
-- **Never hardcoded.** Starts at 0 on a fresh deployment.
-- **Explicitly labeled "page views"**, not "unique visitors" — a hover tooltip spells out that
-  it counts every page load, including repeat visits and refreshes. That's the honest,
-  standard definition of "page views" (same distinction Google Analytics makes between
-  Pageviews and Users) — refreshing the page genuinely is another page view, not an inflated
-  fake number.
-- For unique-visitor counts, see the admin dashboard's "Unique visitors" metric, which
-  deduplicates by a persistent per-browser id.
+The site no longer shows a public visitor counter. `GET /api/visits` still returns the stored
+`page_view` count if you want it, and the admin dashboard has page views and unique visitors.
 
 ---
 
@@ -372,7 +363,7 @@ Almost everything is data, not JSX:
 
 | What | File |
 |---|---|
-| Company name, tagline, "13+ people helped", site URL | `src/data/config.ts` |
+| Company name, tagline, site URL | `src/data/config.ts` |
 | Contact email and WhatsApp | `src/data/config.ts` |
 | Disciplines ("Under one roof") and their tag colours | `src/data/disciplines.ts` |
 | Services, the four service chapters | `src/data/services.ts` |
@@ -381,8 +372,8 @@ Almost everything is data, not JSX:
 | Process steps and what each involves | `src/data/process.ts` |
 | Form options ("What do you need?") | `NEEDS` in `src/components/forms/ProjectIntake.tsx` — keep in sync with `intake` in `services.ts` |
 
-Changing `SITE.peopleHelped` in `config.ts`, for example, updates the proof section
-and the `whoami` easter egg at once.
+Changing `SITE.name` in `config.ts`, for example, updates the nav, footer, metadata and
+the `whoami` easter egg at once.
 
 ---
 
@@ -415,7 +406,7 @@ There are no testimonials on the site yet. Once you have real, permission-cleare
 
 1. Add a `TESTIMONIALS` array to a new `src/data/testimonials.ts` (name/role, quote, and
    optionally which service it relates to — keep quotes short and verifiable).
-2. Render them as a small list under the number in `src/components/site/Proof.tsx`.
+2. Render them as a small section next to the standards in `src/components/site/Proof.tsx`.
 
 Don't add anything here without explicit permission from the person being quoted.
 
@@ -472,7 +463,7 @@ touching the existing architecture if the need arises.
 - [ ] Configure Supabase (section 2) — required, not optional, in production
 - [ ] Optionally configure Resend (section 4a) for lead notification emails
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to your real domain
-- [ ] Replace the Proof section placeholder with real, permission-cleared testimonials
+- [ ] Add real, permission-cleared testimonials when you have them
 - [ ] Run `npm run build` locally once with internet access (Google Fonts are fetched at build
       time) to confirm a clean production build
 - [ ] Click through the site once in test mode to confirm every funnel event fires

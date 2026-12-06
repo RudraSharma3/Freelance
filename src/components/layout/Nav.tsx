@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CASE_STUDIES } from "@/data/caseStudies";
 import Brand from "@/components/site/Brand";
+import LogoMark from "@/components/site/LogoMark";
 import StartButton from "@/components/site/StartButton";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +82,8 @@ export default function Nav() {
         )}
       >
         <nav className="wrap flex h-16 items-center justify-between gap-6" aria-label="Main">
-          <a href="#top" className="whitespace-nowrap font-display text-lg font-bold tracking-tight">
+          <a href="#top" className="group flex min-h-11 items-center gap-2.5 whitespace-nowrap font-display text-lg font-bold tracking-tight">
+            <LogoMark size={30} />
             <Brand />
           </a>
 
@@ -91,14 +93,14 @@ export default function Nav() {
                 key={l.href}
                 href={l.href}
                 className={cn(
-                  "relative text-[15px] transition-colors hover:text-text-primary",
+                  "relative py-3 text-[15px] transition-colors hover:text-text-primary",
                   active === l.href ? "text-text-primary" : "text-text-secondary"
                 )}
               >
                 {l.label}
                 <span
                   className={cn(
-                    "absolute -bottom-1.5 left-0 right-0 h-[2px] origin-left rounded-full bg-accent transition-transform duration-300",
+                    "absolute bottom-1.5 left-0 right-0 h-[2px] origin-left rounded-full bg-accent transition-transform duration-300",
                     active === l.href ? "scale-x-100" : "scale-x-0"
                   )}
                 />
@@ -107,7 +109,7 @@ export default function Nav() {
           </div>
 
           <div className="flex items-center gap-2">
-            <StartButton size="sm" from="nav" className="hidden sm:inline-flex">
+            <StartButton size="sm" from="nav" className="max-sm:hidden">
               Start a project
             </StartButton>
             <button
@@ -115,7 +117,7 @@ export default function Nav() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
-              className="inline-flex h-9 items-center rounded-full border border-border-strong px-4 text-sm font-medium md:hidden"
+              className="inline-flex h-10 items-center rounded-full border border-border-strong px-4 text-sm font-medium md:hidden"
             >
               {open ? "Close" : "Menu"}
             </button>

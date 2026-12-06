@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import type { LeadSubmission } from "@/types/analytics";
-import { SITE } from "@/data/config";
+import { SITE, LINKS } from "@/data/config";
 
 /**
  * Direct Email delivery for project inquiries.
@@ -21,7 +21,8 @@ function escapeHtml(input: string): string {
 }
 
 function getOwnerEmail(): string {
-  return process.env.OWNER_EMAIL || process.env.EMAIL_USER || process.env.SMTP_USER || "naganobiea@gmail.com";
+  // Falls back to the public contact address rather than a hard-coded inbox.
+  return process.env.OWNER_EMAIL || process.env.EMAIL_USER || process.env.SMTP_USER || LINKS.email;
 }
 
 function getFromEmail(): string {

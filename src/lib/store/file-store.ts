@@ -17,7 +17,7 @@ import type { AnalyticsStore } from "./types";
  */
 
 const DATA_DIR =
-  process.env.VERCEL === "1" ? "/tmp/rudra-site-data" : path.join(process.cwd(), ".data");
+  process.env.VERCEL === "1" ? "/tmp/brief-build-data" : path.join(process.cwd(), ".data");
 const EVENTS_FILE = path.join(DATA_DIR, "events.jsonl");
 const LEADS_FILE = path.join(DATA_DIR, "leads.jsonl");
 

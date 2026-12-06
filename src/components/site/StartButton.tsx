@@ -28,7 +28,7 @@ export default function StartButton({
   className?: string;
   onClick?: () => void;
 }) {
-  const sizes = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
+  const sizes = { sm: "h-10 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
   return (
     <button
       type="button"
@@ -66,7 +66,7 @@ export function LinkButton({
   className?: string;
   onClick?: () => void;
 }) {
-  const sizes = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
+  const sizes = { sm: "h-10 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-6 text-base" };
   return (
     <a
       href={href}

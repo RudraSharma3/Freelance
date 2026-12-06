@@ -14,7 +14,7 @@
   --border-strong: #cfcfc6;
   --text-primary: #16161a;
   --text-secondary: #55555d;
-  --text-tertiary: #6f6f77;
+  --text-tertiary: #6b6b73; /* 4.56:1 on --bg-elevated-2, the darkest surface it sits on */
   --accent: #c93d1b; /* fills: white text on it is 5.1:1 */
   --accent-soft: #fbe7e0;
   --accent-strong: #b23519; /* accent as text: 5.9:1 on white */
