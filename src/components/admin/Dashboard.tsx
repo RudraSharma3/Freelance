@@ -125,7 +125,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-4">
             {data && (
               <span
-                className={`rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-wide ${
+                className={`rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-wide ${
                   data.storeBackend === "supabase"
                     ? "border-signal/30 text-signal"
                     : "border-border text-text-tertiary"

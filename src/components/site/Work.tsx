@@ -1,19 +1,20 @@
 "use client";
 
 import { useCallback, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { CASE_STUDIES, WORK_TAGS, type CaseStudy, type WorkTag } from "@/data/caseStudies";
 import Reveal from "@/components/site/Reveal";
 import Sheet from "@/components/site/Sheet";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { useReduce } from "@/lib/motion";
 
 type Filter = "All" | WorkTag;
 const FILTERS: Filter[] = ["All", ...WORK_TAGS];
 
 /** Work by category: tabs cross-fade the list; each project opens a breakdown. */
 export default function Work() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const [filter, setFilter] = useState<Filter>("All");
   const [active, setActive] = useState<CaseStudy | null>(null);
   const close = useCallback(() => setActive(null), []);
@@ -40,7 +41,7 @@ export default function Work() {
   };
 
   return (
-    <section id="work" className="section">
+    <section id="work" className="section ombre-up">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
