@@ -77,12 +77,10 @@ function getNodemailerTransport() {
 }
 
 export function isEmailConfigured(): boolean {
-  return Boolean(
-    process.env.RESEND_API_KEY ||
-      (process.env.EMAIL_USER && process.env.EMAIL_PASS) ||
-      (process.env.SMTP_USER && process.env.SMTP_PASS) ||
-      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
-  );
+  // Mirrors the providers above exactly. Any mix of the user/password variable
+  // names that builds an SMTP transport counts, so the owner email and the
+  // client confirmation can never disagree about whether email is set up.
+  return Boolean(process.env.RESEND_API_KEY || getNodemailerTransport());
 }
 
 // -----------------------------------------------------------------------------
@@ -169,30 +167,73 @@ export async function sendOwnerNotificationEmail(lead: LeadSubmission): Promise<
 // -----------------------------------------------------------------------------
 // Send Confirmation to Client
 // -----------------------------------------------------------------------------
+export function buildClientConfirmation(lead: LeadSubmission) {
+  const first = lead.name.trim().split(/\s+/)[0] || lead.name;
+  const subject = `We've got your brief, ${first}`;
+  const site = SITE.url.replace(/\/$/, "");
+
+  const text = [
+    `Hi ${first},`,
+    "",
+    `Thanks for writing to ${SITE.name}. Your brief reached us and one of us will read it properly and reply, usually within a day or two.`,
+    "",
+    "What you sent:",
+    `Need: ${lead.need}`,
+    lead.timeline ? `Timeline: ${lead.timeline}` : "",
+    "",
+    lead.details,
+    "",
+    "If you want to add anything, such as links, files or a deadline, just reply to this email.",
+    "",
+    `The ${SITE.name} team`,
+    site,
+  ]
+    .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
+    .join("\n");
+
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:6px 0;color:#6b6b73;width:90px;vertical-align:top;">${label}</td><td style="padding:6px 0;color:#16161a;font-weight:600;">${escapeHtml(value)}</td></tr>`;
+
+  const html = `
+  <div style="background:#f6f6f2;padding:28px 12px;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e1e1da;border-radius:14px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#16161a;line-height:1.55;">
+      <div style="height:4px;background:#c93d1b;"></div>
+      <div style="padding:28px 28px 8px;">
+        <p style="margin:0 0 18px;font-size:16px;font-weight:700;letter-spacing:-0.01em;">Brief <span style="color:#c93d1b;">&amp;</span> Build</p>
+        <p style="margin:0 0 12px;font-size:15px;">Hi ${escapeHtml(first)},</p>
+        <p style="margin:0 0 12px;font-size:15px;">Thanks for writing to us. Your brief reached us and one of us will read it properly and reply, usually within a day or two.</p>
+      </div>
+      <div style="margin:0 28px;padding:16px 18px;background:#f6f6f2;border-radius:10px;">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6b6b73;">What you sent</p>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          ${row("Need", lead.need)}
+          ${lead.timeline ? row("Timeline", lead.timeline) : ""}
+        </table>
+        <div style="margin-top:8px;font-size:14px;color:#55555d;white-space:pre-wrap;">${escapeHtml(lead.details)}</div>
+      </div>
+      <div style="padding:18px 28px 28px;">
+        <p style="margin:0 0 18px;font-size:15px;">If you want to add anything, such as links, files or a deadline, just reply to this email.</p>
+        <p style="margin:0;font-size:15px;">The ${escapeHtml(SITE.name)} team<br><a href="${site}" style="color:#c93d1b;text-decoration:none;">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+      </div>
+    </div>
+  </div>`;
+
+  return { subject, text, html };
+}
+
 export async function sendClientConfirmationEmail(lead: LeadSubmission): Promise<boolean> {
   const fromEmail = getFromEmail();
-
-  const htmlContent = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 480px; padding: 20px; line-height: 1.5;">
-      <p style="font-size: 15px;">Hi ${escapeHtml(lead.name.split(" ")[0] || lead.name)},</p>
-      <p style="font-size: 15px;">Thanks for reaching out! We've received your project inquiry about <strong>${escapeHtml(lead.need)}</strong>.</p>
-      <p style="font-size: 15px;">We'll review your requirements and follow up with you shortly${lead.timeline ? ` (timeline: ${escapeHtml(lead.timeline)})` : ""}.</p>
-      <p style="margin-top: 24px; font-size: 15px; color: #555;">Best regards,<br><strong>The ${escapeHtml(SITE.name)} team</strong></p>
-    </div>
-  `;
+  const { subject, text, html } = buildClientConfirmation(lead);
+  // Replies from the client land in the team inbox.
+  const replyTo = getOwnerEmail();
 
   const transport = getNodemailerTransport();
   if (transport) {
     try {
-      await transport.sendMail({
-        from: fromEmail,
-        to: lead.email,
-        subject: "Got it — we'll review your project inquiry",
-        html: htmlContent,
-      });
+      await transport.sendMail({ from: fromEmail, to: lead.email, replyTo, subject, text, html });
       return true;
     } catch (err) {
-      console.warn("[email:smtp] client confirmation skipped:", err);
+      console.error("[email:smtp] client confirmation failed:", err);
       return false;
     }
   }
@@ -200,37 +241,46 @@ export async function sendClientConfirmationEmail(lead: LeadSubmission): Promise
   const resend = getResendClient();
   if (resend) {
     try {
-      await resend.emails.send({
-        from: fromEmail,
-        to: lead.email,
-        subject: "Got it — we'll review your project inquiry",
-        html: htmlContent,
-      });
+      const { error } = await resend.emails.send({ from: fromEmail, to: lead.email, replyTo, subject, text, html });
+      if (error) {
+        // Resend's shared test sender (onboarding@resend.dev) can only email the
+        // account owner, so confirmations to clients fail until a domain is verified.
+        console.error("[email:resend] client confirmation failed:", error);
+        return false;
+      }
       return true;
     } catch (err) {
-      console.warn("[email:resend] client confirmation skipped:", err);
+      console.warn("[email:resend] client confirmation failed:", err);
       return false;
     }
   }
 
-  return true;
+  return false;
 }
 
 // -----------------------------------------------------------------------------
 // Main Dispatcher
 // -----------------------------------------------------------------------------
-export async function notifyNewLead(lead: LeadSubmission): Promise<{ configured: boolean; sent: boolean; reason?: string }> {
+export async function notifyNewLead(lead: LeadSubmission): Promise<{ configured: boolean; sent: boolean; confirmed: boolean; reason?: string }> {
   const configured = isEmailConfigured();
-  const ownerResult = await sendOwnerNotificationEmail(lead);
 
-  // Send client confirmation non-blockingly
-  sendClientConfirmationEmail(lead).catch((err) => {
-    console.warn("[email] client confirmation non-fatal error:", err);
-  });
+  // Both sends are awaited. On serverless hosts (Vercel) anything still running
+  // after the response is returned gets frozen, which is why the confirmation
+  // used to never arrive. The confirmation is only sent once the owner copy is
+  // safely delivered, and its failure never fails the inquiry.
+  const ownerResult = await sendOwnerNotificationEmail(lead);
+  let confirmed = false;
+  if (ownerResult.sent && configured) {
+    confirmed = await sendClientConfirmationEmail(lead).catch((err) => {
+      console.warn("[email] client confirmation non-fatal error:", err);
+      return false;
+    });
+  }
 
   return {
     configured,
     sent: ownerResult.sent,
+    confirmed,
     reason: ownerResult.error,
   };
 }

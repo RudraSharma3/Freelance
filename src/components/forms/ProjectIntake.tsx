@@ -37,6 +37,7 @@ export default function ProjectIntake() {
   const [contact, setContact] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [error, setError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const started = useRef(false);
   const completedSteps = useRef(new Set<number>());
@@ -106,6 +107,8 @@ export default function ProjectIntake() {
         setSubmitting(false);
         return;
       }
+      const data = await res.json().catch(() => ({}));
+      setConfirmed(data.confirmed === true);
       track("form_submitted", { need });
       goNext(4 as Step, 5);
     } catch {
@@ -314,7 +317,9 @@ export default function ProjectIntake() {
                   Got it. We&apos;ll take a look and get back to you.
                 </p>
                 <p className="mt-2 text-[15px] text-text-secondary">
-                  Usually within a day or two, depending on the timeline you gave.
+                  {confirmed
+                    ? `We've emailed a copy to ${email.trim()}. If it isn't in your inbox, check spam. Expect a reply within a day or two.`
+                    : "Usually within a day or two, depending on the timeline you gave."}
                 </p>
               </motion.div>
             )}
