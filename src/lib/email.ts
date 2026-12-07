@@ -77,12 +77,10 @@ function getNodemailerTransport() {
 }
 
 export function isEmailConfigured(): boolean {
-  return Boolean(
-    process.env.RESEND_API_KEY ||
-      (process.env.EMAIL_USER && process.env.EMAIL_PASS) ||
-      (process.env.SMTP_USER && process.env.SMTP_PASS) ||
-      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
-  );
+  // Mirrors the providers above exactly. Any mix of the user/password variable
+  // names that builds an SMTP transport counts, so the owner email and the
+  // client confirmation can never disagree about whether email is set up.
+  return Boolean(process.env.RESEND_API_KEY || getNodemailerTransport());
 }
 
 // -----------------------------------------------------------------------------
@@ -235,7 +233,7 @@ export async function sendClientConfirmationEmail(lead: LeadSubmission): Promise
       await transport.sendMail({ from: fromEmail, to: lead.email, replyTo, subject, text, html });
       return true;
     } catch (err) {
-      console.warn("[email:smtp] client confirmation failed:", err);
+      console.error("[email:smtp] client confirmation failed:", err);
       return false;
     }
   }
@@ -245,7 +243,9 @@ export async function sendClientConfirmationEmail(lead: LeadSubmission): Promise
     try {
       const { error } = await resend.emails.send({ from: fromEmail, to: lead.email, replyTo, subject, text, html });
       if (error) {
-        console.warn("[email:resend] client confirmation failed:", error);
+        // Resend's shared test sender (onboarding@resend.dev) can only email the
+        // account owner, so confirmations to clients fail until a domain is verified.
+        console.error("[email:resend] client confirmation failed:", error);
         return false;
       }
       return true;
