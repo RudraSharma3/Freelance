@@ -213,7 +213,7 @@ export function buildClientConfirmation(lead: LeadSubmission) {
       </div>
       <div style="padding:18px 28px 28px;">
         <p style="margin:0 0 18px;font-size:15px;">If you want to add anything, such as links, files or a deadline, just reply to this email.</p>
-        <p style="margin:0;font-size:15px;">The ${escapeHtml(SITE.name)} team<br><a href="${site}" style="color:#c93d1b;text-decoration:none;">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+        <p style="margin:0;font-size:15px;">The ${escapeHtml(SITE.name)} team<br><a href="${site}" style="color:#c93d1b;text-decoration:none;font-weight:600;">Visit our website &rarr;</a></p>
       </div>
     </div>
   </div>`;
