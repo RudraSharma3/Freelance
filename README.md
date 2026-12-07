@@ -166,9 +166,9 @@ The store is selected automatically (`src/lib/store/index.ts`) — no code chang
 | `SUPABASE_URL` | Production (required); optional in dev | Durable analytics storage |
 | `SUPABASE_SERVICE_ROLE_KEY` | Production (required); optional in dev | Server-only Supabase auth — never exposed to the browser |
 | `NEXT_PUBLIC_SITE_URL` | Recommended before launch | Used in metadata, OpenGraph, sitemap, robots.txt, and the UTM link generator |
-| `RESEND_API_KEY` | Optional | Enables email notifications on lead submission |
-| `OWNER_EMAIL` | Optional (required if `RESEND_API_KEY` is set) | Where the "new project inquiry" email goes |
-| `RESEND_FROM_EMAIL` | Optional (required if `RESEND_API_KEY` is set) | Verified sending address in your Resend account |
+| `EMAIL_USER` | To send email | Gmail address the emails are sent from |
+| `EMAIL_PASS` | To send email | Gmail App Password (16 characters) for `EMAIL_USER` |
+| `OWNER_EMAIL` | Optional | Where the "new project inquiry" email goes (defaults to `EMAIL_USER`) |
 
 None of these need a `NEXT_PUBLIC_` prefix except the site URL — the rest are only ever read
 server-side (API routes / server components), so they never end up in the browser bundle.
@@ -184,28 +184,23 @@ creating one from scratch, use the migration in `supabase/migrations/` instead �
 
 ---
 
-## 4a. Email notifications (Resend)
+## 4a. Email notifications (Gmail)
 
-When a project inquiry is submitted, `POST /api/lead` (`src/app/api/lead/route.ts`):
+When a project inquiry is submitted, `POST /api/lead` (`src/lib/email.ts` via `notifyNewLead()`):
 
 1. Validates and sanitizes the input.
-2. Saves the lead to Supabase — **this is the source of truth**, and step 1 fully succeeding is
-   what determines whether the visitor sees success.
-3. Calls `notifyNewLead()` (`src/lib/email.ts`), which fires two emails in parallel via Resend:
-   - An owner notification to `OWNER_EMAIL`, with `replyTo` set to the visitor's email so you
-     can reply directly.
-   - A short confirmation to the visitor.
-4. Returns success to the visitor regardless of how step 3 went.
+2. Sends an inquiry email to `OWNER_EMAIL`, with `replyTo` set to the visitor so you can reply directly.
+3. Once that is delivered, sends the visitor a branded confirmation with a copy of their brief.
+   Its `replyTo` is the team inbox. A failed confirmation never fails the inquiry.
+4. Saves a backup copy of the lead to the store (best effort).
 
-**Email is intentionally best-effort.** `notifyNewLead()` never throws — every failure (missing
-config, invalid API key, Resend being down, etc.) is caught, logged server-side with
-`console.error`, and swallowed. A lead that saved successfully to Supabase is never turned into
-a failed request because an email didn't send. If `RESEND_API_KEY` isn't set at all, the app
-logs one clear warning and skips email entirely — leads still save normally.
+Both emails are awaited. On Vercel, anything still running after the response is returned is frozen,
+so a fire-and-forget email would never arrive.
 
-To enable it: create a account at [resend.com](https://resend.com), verify a sending domain (or
-use their test domain while developing), and set `RESEND_API_KEY`, `OWNER_EMAIL`, and
-`RESEND_FROM_EMAIL` in your environment. Nothing else needs to change.
+To enable it: turn on 2-step verification for the Gmail account, create an App Password at
+https://myaccount.google.com/apppasswords, then set `EMAIL_USER`, `EMAIL_PASS` and `OWNER_EMAIL`
+for **Production and Preview** in Vercel. Gmail allows about 500 emails a day. Without these
+variables the lead is logged to the server output instead.
 
 ---
 
@@ -229,8 +224,8 @@ use their test domain while developing), and set `RESEND_API_KEY`, `OWNER_EMAIL`
 1. Push this repo to GitHub.
 2. Import it into Vercel.
 3. In the Vercel project's Environment Variables, add: `ADMIN_DASHBOARD_PASSWORD`,
-   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` (your real domain), and
-   optionally `RESEND_API_KEY` / `OWNER_EMAIL` / `RESEND_FROM_EMAIL`.
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` (your real domain, as a
+   plain, non-sensitive variable), and `EMAIL_USER` / `EMAIL_PASS` / `OWNER_EMAIL`.
 4. Deploy.
 5. Add your custom domain under Vercel → Settings → Domains, and update
    `NEXT_PUBLIC_SITE_URL` to match if it changes.
@@ -282,10 +277,10 @@ rely on test mode, which the server unconditionally discards regardless of which
 
 > **Known limitation:** test mode only covers `/api/track` events. `/api/lead` has no test-mode
 > flag — every successful call to it saves a real row to whichever store is active and (if
-> Resend is configured) sends real emails. When testing the lead form against your real
+> Gmail is configured) sends real emails. When testing the lead form against your real
 > production Supabase project, expect a real test lead and a real email. If you want to test
 > the full form → email flow without that, either point `.env.local` at a second/staging
-> Supabase project and a Resend sandbox/test-mode key, or delete the test row afterward in the
+> Supabase project and a separate Gmail account, or delete the test row afterward in the
 > Supabase table editor. This wasn't something the current architecture accounted for — flagging
 > it rather than leaving it implicit.
 
@@ -297,10 +292,10 @@ rely on test mode, which the server unconditionally discards regardless of which
 2. Confirm the response is `{"ok":true}`.
 3. In Supabase → Table editor → `leads`, confirm the new row appears with a `country` value
    (a two-letter code in production on Vercel, `"Unknown"` in local dev).
-4. If `RESEND_API_KEY` is configured, check `OWNER_EMAIL`'s inbox for the notification and the
+4. If `EMAIL_USER` / `EMAIL_PASS` are configured, check `OWNER_EMAIL`'s inbox for the notification and the
    submitted email address for the confirmation. Check your terminal/Vercel function logs for
    any `[email] ... failed` or `[email] ... threw` lines — those mean the lead still saved, but
-   the email didn't send (e.g. an unverified sending domain, an invalid key). This is expected,
+   the email didn't send (e.g. a wrong or revoked App Password). This is expected,
    safe behavior, not a bug — see section 4a.
 
 ---
@@ -449,7 +444,7 @@ touching the existing architecture if the need arises.
   no city/lat-long, no client-supplied location data.
 - `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_DASHBOARD_PASSWORD` are read only in server-side code
   (API routes / server components) and never appear in the client bundle.
-- `RESEND_API_KEY` is read only inside `src/lib/email.ts`, which is never imported by any
+- `EMAIL_PASS` is read only inside `src/lib/email.ts`, which is never imported by any
   `"use client"` file — it's only ever called from the `/api/lead` route handler, server-side.
   It is never included in any API response body.
 
@@ -461,7 +456,7 @@ touching the existing architecture if the need arises.
 - [ ] Run the Supabase migration if upgrading an existing database (section 2), or the full
       `create table` SQL if starting fresh
 - [ ] Configure Supabase (section 2) — required, not optional, in production
-- [ ] Optionally configure Resend (section 4a) for lead notification emails
+- [ ] Configure Gmail (section 4a) for inquiry and confirmation emails
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to your real domain
 - [ ] Add real, permission-cleared testimonials when you have them
 - [ ] Run `npm run build` locally once with internet access (Google Fonts are fetched at build
