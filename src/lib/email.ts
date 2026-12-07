@@ -1,14 +1,11 @@
-import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import type { LeadSubmission } from "@/types/analytics";
 import { SITE, LINKS } from "@/data/config";
 
 /**
  * Direct Email delivery for project inquiries.
- * Supports:
- * 1. Resend (via RESEND_API_KEY)
- * 2. Nodemailer / Gmail SMTP (via EMAIL_USER & EMAIL_PASS / GMAIL_APP_PASSWORD)
- * 3. Safe fallback in development or when unconfigured (logs lead to server output)
+ * 1. Gmail (or any SMTP server) via Nodemailer: EMAIL_USER & EMAIL_PASS
+ * 2. Safe fallback in development or when unconfigured (logs lead to server output)
  */
 
 function escapeHtml(input: string): string {
@@ -27,31 +24,12 @@ function getOwnerEmail(): string {
 
 function getFromEmail(): string {
   const user = process.env.EMAIL_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
-  if (user) {
-    return `"${SITE.name}" <${user}>`;
-  }
-  return (
-    process.env.RESEND_FROM_EMAIL ||
-    "onboarding@resend.dev"
-  );
+  return user ? `"${SITE.name}" <${user}>` : SITE.name;
 }
 
 // -----------------------------------------------------------------------------
 // Provider Clients
 // -----------------------------------------------------------------------------
-let resendClient: Resend | null | undefined;
-
-function getResendClient(): Resend | null {
-  if (resendClient !== undefined) return resendClient;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    resendClient = null;
-    return null;
-  }
-  resendClient = new Resend(apiKey);
-  return resendClient;
-}
-
 function getNodemailerTransport() {
   const user = process.env.EMAIL_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
   const rawPass = process.env.EMAIL_PASS || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
@@ -80,7 +58,7 @@ export function isEmailConfigured(): boolean {
   // Mirrors the providers above exactly. Any mix of the user/password variable
   // names that builds an SMTP transport counts, so the owner email and the
   // client confirmation can never disagree about whether email is set up.
-  return Boolean(process.env.RESEND_API_KEY || getNodemailerTransport());
+  return Boolean(getNodemailerTransport());
 }
 
 // -----------------------------------------------------------------------------
@@ -130,29 +108,7 @@ export async function sendOwnerNotificationEmail(lead: LeadSubmission): Promise<
     }
   }
 
-  // 2. Try Resend if configured
-  const resend = getResendClient();
-  if (resend) {
-    try {
-      const { error } = await resend.emails.send({
-        from: fromEmail,
-        to: ownerEmail,
-        replyTo: lead.email,
-        subject: `New project inquiry — ${lead.need} (${lead.name})`,
-        html: htmlContent,
-      });
-      if (error) {
-        console.error("[email:resend] owner notification error:", error);
-        return { sent: false, error: error.message };
-      }
-      return { sent: true };
-    } catch (err) {
-      console.error("[email:resend] exception:", err);
-      return { sent: false, error: err instanceof Error ? err.message : String(err) };
-    }
-  }
-
-  // 3. Fallback: Log to server stdout if no provider configured
+  // 2. Fallback: Log to server stdout if no provider configured
   console.log("==================== NEW INQUIRY RECEIVED ====================");
   console.log(`To: ${ownerEmail}`);
   console.log(`From: ${lead.name} <${lead.email}>`);
@@ -234,23 +190,6 @@ export async function sendClientConfirmationEmail(lead: LeadSubmission): Promise
       return true;
     } catch (err) {
       console.error("[email:smtp] client confirmation failed:", err);
-      return false;
-    }
-  }
-
-  const resend = getResendClient();
-  if (resend) {
-    try {
-      const { error } = await resend.emails.send({ from: fromEmail, to: lead.email, replyTo, subject, text, html });
-      if (error) {
-        // Resend's shared test sender (onboarding@resend.dev) can only email the
-        // account owner, so confirmations to clients fail until a domain is verified.
-        console.error("[email:resend] client confirmation failed:", error);
-        return false;
-      }
-      return true;
-    } catch (err) {
-      console.warn("[email:resend] client confirmation failed:", err);
       return false;
     }
   }
