@@ -1,6 +1,7 @@
 import { SITE, LINKS } from "@/data/config";
 import Brand from "@/components/site/Brand";
 import LogoMark from "@/components/site/LogoMark";
+import ViewCount from "@/components/site/ViewCount";
 
 const LINK = "inline-flex min-h-10 items-center text-text-secondary transition-colors hover:text-text-primary";
 
@@ -31,7 +32,10 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {SITE.name}
           </p>
-          <p>{SITE.role}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <ViewCount />
+            <p>{SITE.role}</p>
+          </div>
         </div>
       </div>
     </footer>
