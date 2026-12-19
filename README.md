@@ -202,6 +202,15 @@ https://myaccount.google.com/apppasswords, then set `EMAIL_USER`, `EMAIL_PASS` a
 for **Production and Preview** in Vercel. Gmail allows about 500 emails a day. Without these
 variables the lead is logged to the server output instead.
 
+## 4b. View counter (👁 views)
+
+The footer of this site and of the Portfolio (GitHub Pages) show "👁 1,234 views". `/api/views?site=freelance|portfolio`
+(`GET` reads, `POST` counts one view) keeps a running total per site in the Supabase table `site_views`. It stores
+nothing personal, counts once per browser tab session, rate-limits reload storms, and only the Portfolio's origin
+may call it cross-site. It uses `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` and works even with `DISABLE_SUPABASE=true`.
+
+Setup: run `supabase/site_views.sql` once in Supabase → SQL Editor. Until then (or on any error) the badge stays hidden.
+
 ---
 
 ## 5. Admin authentication
