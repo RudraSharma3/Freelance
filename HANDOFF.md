@@ -1,7 +1,7 @@
 # Handoff: Brief & Build site + Rudra's Portfolio
 
 Everything a new assistant (or person) needs to continue this work. Read it fully before changing anything.
-Last updated: 19 Dec 2026.
+Last updated: 21 Dec 2026.
 
 > Both repos are **public**. Never commit secrets, passwords, API keys or `.env` files, and never paste them into docs.
 
@@ -133,7 +133,7 @@ old `RESEND_API_KEY` / `RESEND_FROM_EMAIL` in Vercel (unused now).
 8. Git history of both repos rewritten so every commit is `RudraSharma3 <naganoobiea@gmail.com>` with no Claude
    trailers; old branches deleted. GitHub's Contributors box may lag a day before it drops "claude".
 9. 👁 view counter built for both sites (section 7). Merged 19 Dec (Freelance #7, Portfolio #3).
-10. This handoff added (Freelance #8 / its follow-up PR, Portfolio #4).
+10. This handoff added (Freelance #8). The Portfolio README links here (no CLAUDE.md in either repo, on purpose).
 
 All PRs so far are merged. Note: Freelance `main` history was rewritten once more after 15 Dec (same content,
 new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current `origin/main`.
