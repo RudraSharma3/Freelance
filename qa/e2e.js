@@ -35,7 +35,8 @@ async function layoutAudit(page, mobile) {
       .slice(0, 6).map((el) => `${el.textContent.trim().slice(0, 30)} (${getComputedStyle(el).fontSize})`);
     const small = !mobile ? [] : [...document.querySelectorAll('a[href], button')].filter((el) => visible(el) && !el.closest('[aria-hidden="true"]')).filter((el) => { const r = el.getBoundingClientRect(); return r.height < 40 && r.width < 200 && el.closest('nav,header,footer,form,section'); })
       .slice(0, 8).map((el) => `${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24)} ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
-    const images = [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src);
+    // lazy pictures inside a hidden block are never downloaded on purpose (the story's stills while it moves)
+    const images = [...document.images].filter((i) => !(i.loading === 'lazy' && i.getClientRects().length === 0)).filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src);
     return { scrollWidth: document.documentElement.scrollWidth, vw, overflow, tiny, small, images };
   }, mobile);
 }
@@ -109,7 +110,9 @@ async function layoutAudit(page, mobile) {
       ok(`nav ${href} scrolls to section`, top >= -2 && top <= 120, `top ${top}`);
     }
     await page.mouse.wheel(0, -200); await page.waitForTimeout(600);
-    await page.locator('header a[href="#top"]').click(); await page.waitForTimeout(1400);
+    await page.locator('header a[href="#top"]').click();
+    // the page is long since the paper story, so give the smooth scroll up to 4s to arrive
+    await page.waitForFunction(() => scrollY < 5, null, { timeout: 4000 }).catch(() => {});
     ok('logo link returns to top', (await page.evaluate(() => scrollY)) < 5, String(await page.evaluate(() => scrollY)));
 
     // brief row -> sheet: focus, trap, esc, return focus

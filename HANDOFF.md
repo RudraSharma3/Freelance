@@ -1,7 +1,7 @@
 # Handoff: Brief & Build site + Rudra's Portfolio
 
 Everything a new assistant (or person) needs to continue this work. Read it fully before changing anything.
-Last updated: 21 Dec 2026.
+Last updated: 28 Dec 2026.
 
 > Both repos are **public**. Never commit secrets, passwords, API keys or `.env` files, and never paste them into docs.
 
@@ -15,7 +15,7 @@ Last updated: 21 Dec 2026.
 | Repo | github.com/RudraSharma3/Freelance | github.com/RudraSharma3/Portfolio |
 | Live | https://freelance-kappa-orpin.vercel.app | https://rudrasharma3.github.io/Portfolio/ |
 | Hosting | Vercel, auto-deploys `main`; every branch push gets a preview | GitHub Pages from `main` (root) |
-| Stack | Next.js 16.3 App Router, React 19, Tailwind v4, framer-motion, TypeScript | Plain HTML, CSS, JS. No build step |
+| Stack | Next.js 16.3 App Router, React 19, Tailwind v4, framer-motion, three.js, TypeScript | Plain HTML, CSS, JS. No build step |
 | Docs | This file, `README.md` | `README.md` in that repo |
 
 The Portfolio links to the freelance site, and its view counter uses this repo's API (section 7).
@@ -69,9 +69,24 @@ The Portfolio links to the freelance site, and its view counter uses this repo's
 - **Work section** is hidden until there are real client case studies (`src/data/caseStudies.ts` is empty on purpose).
 
 ### Page order (`src/app/page.tsx`)
-Opening (hero) → Brief ("What are you trying to solve?", `#start-here`) → Services (4 chapters) → Proof
+Opening (hero) → **paper story** (section 3a) → Brief ("What are you trying to solve?", `#start-here`) → Services (4 chapters) → Proof
 ("What every project gets", `#standards`) → Studio (6 disciplines, `#studio`) → Work (hidden) → Process (7 steps)
 → ProjectIntake (form, `#start`) → Finale (contact, `#contact`) → Footer.
+
+### 3a. The paper story (top of the page)
+One sheet of paper, driven by the scroll: a crumpled ball (the client's problem) opens, its creases straighten into
+the plan, it fills with the design, three bugs get circled red and turn green, and it folds into a laptop showing
+this website. Rudra chose this idea over a "messy desk" story, for business clients, with our own site as the
+finished result (there are no client projects to show yet).
+- `src/components/story/PaperStory.tsx`: wraps `Opening`, holds the lines and their timing (`SCENES`, in screens
+  scrolled). `scene.ts`: the drawing (three.js, loaded after the page has settled). `sheet.json`: the paper's folds
+  and where each plan line starts. Pictures: `public/story/` (about 0.7 MB; all text in them is ours).
+- Everything depends only on the scroll position, so it runs backwards too. The page keeps its native scrolling.
+- **Still pictures instead of motion** (`still-1..6.webp`) for reduced motion, no JavaScript, no WebGL 2, no graphics
+  chip, or if a picture fails to load. Headless browsers have no chip, so the E2E suite sees the stills.
+- **Lighter mode:** if a device draws slowly, it lowers the sharpness by itself, then stops redrawing live shadows.
+- If the hero changes a lot, `design.webp`, `live.webp` and the stills (pictures of the old hero) need remaking.
+- The scroll smoothing comes from KERN, Rudra's own design plugin. three.js is MIT: keep `public/story/LICENSES.txt`.
 
 ### Where content lives
 - `src/data/config.ts`: `SITE` (name, tagline, role, description, url) and `LINKS` (email, WhatsApp).
@@ -134,6 +149,7 @@ old `RESEND_API_KEY` / `RESEND_FROM_EMAIL` in Vercel (unused now).
    trailers; old branches deleted. GitHub's Contributors box may lag a day before it drops "claude".
 9. 👁 view counter built for both sites (section 7). Merged 19 Dec (Freelance #7, Portfolio #3).
 10. This handoff added (Freelance #8). The Portfolio README links here (no CLAUDE.md in either repo, on purpose).
+11. Paper scroll story (section 3a) built on branch `rudra/scroll-story`, 28 Dec. Waiting for Rudra's "merge".
 
 All PRs so far are merged. Note: Freelance `main` history was rewritten once more after 15 Dec (same content,
 new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current `origin/main`.
@@ -160,6 +176,7 @@ new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current 
 
 ## 8. Open to-dos / ideas
 
+- [ ] Try the paper story on a real phone (only tested in desktop browsers and phone-sized windows so far).
 - [ ] Rudra runs `supabase/site_views.sql` in Supabase; then verify the 👁 count shows on both live footers.
 - [ ] Company email + WhatsApp: replace `LINKS` in `src/data/config.ts` (currently his personal ones) when he sends them.
 - [ ] Optional custom domain (e.g. briefandbuild.in): add in Vercel → Domains, then set `NEXT_PUBLIC_SITE_URL`
