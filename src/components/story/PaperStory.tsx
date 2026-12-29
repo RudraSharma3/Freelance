@@ -130,6 +130,7 @@ export default function PaperStory({ children }: { children: ReactNode }) {
         <div data-warm className={styles.warm} />
         <canvas className={styles.canvas} />
       </div>
+      <div data-small-screen className={styles.small} aria-hidden />
       <div className={styles.first}>{children}</div>
       <div className={styles.lines}>
         {SCENES.map((s, i) => (

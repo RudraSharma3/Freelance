@@ -378,9 +378,12 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   blur.width = blur.height = 128;
   {
     const x = blur.getContext("2d")!;
-    x.filter = "blur(12px)";
-    x.fillStyle = "#5a2a1a";
-    x.fillRect(26, 26, 76, 76);
+    // drawn point by point: Safari has no canvas blur filter
+    const soft = x.createImageData(128, 128);
+    const side = (v: number) => ease((v - 6) / 40) * ease((122 - v) / 40);
+    for (let i = 0; i < 128 * 128; i++)
+      soft.data.set([90, 42, 26, 255 * side(i % 128) * side(Math.floor(i / 128))], i * 4);
+    x.putImageData(soft, 0, 0);
   }
   const bm = new T.MeshBasicMaterial({ map: new T.CanvasTexture(blur), transparent: true, depthWrite: false }),
     back = new T.Mesh(new T.PlaneGeometry((W * 128) / 76, (H * 128) / 76), bm);
@@ -393,7 +396,19 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   world.add(floor);
 
   // where the object sits: [screen, x, y, height as part of the view, tilt x, turn y, roll z]
-  const SHARP = [2, 1.4, 1];
+  // sharpness while moving, per level of the lighter mode. At rest the picture is always redrawn sharp.
+  const SHARP = [2, 1.5, 1.5];
+  let ratio = 0,
+    canvasH = 1,
+    restTimer = 0;
+  function sharpen(want: number) {
+    const next = Math.min(devicePixelRatio || 1, want);
+    if (next === ratio) return false;
+    ratio = next;
+    gl.setPixelRatio(ratio);
+    gl.setSize(vw, canvasH, false);
+    return true;
+  }
   let level = 0,
     slow = 16,
     seen = 0;
@@ -406,16 +421,19 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     first = 1;
   function measure() {
     vw = pin.offsetWidth;
-    vh = pin.offsetHeight;
+    // Everything is placed inside the small screen height (browser bars showing), so nothing ends up under the words.
+    // The canvas itself is taller, so the scene still fills the screen when the bars slide away.
+    vh = $("[data-small-screen]").offsetHeight;
+    canvasH = pin.offsetHeight;
     tall = vw < vh;
     top = root.getBoundingClientRect().top + scrollY;
-    goalMax = root.offsetHeight - vh;
+    goalMax = root.offsetHeight - canvasH;
     // The first screen is taller than the display on short screens. The story waits until it has scrolled away.
     first = Math.max(vh, $("#top").offsetHeight);
-    gl.setPixelRatio(Math.min(devicePixelRatio || 1, SHARP[level]));
-    gl.setSize(vw, vh, false);
+    ratio = 0;
+    sharpen(SHARP[level]);
     cam.aspect = vw / vh;
-    cam.updateProjectionMatrix();
+    cam.setViewOffset(vw, vh, 0, 0, vw, canvasH);
     const fit = (k: number, max: number) => Math.min(max, (((k * vw) / vh) * H) / W),
       h1 = $("h1").getBoundingClientRect(),
       hy = $("#top").getBoundingClientRect().top,
@@ -453,8 +471,8 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       [5.85, L, y, S * 1.03, 0, 0.1, 0],
       [6.4, R, y, S * 1.06, 0, -0.1, 0],
       [7.75, R, y, S * 1.08, 0, -0.04, 0],
-      [8.75, tall ? 0.44 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.76, 0.7) : fit(0.41, 1.0), 0.3, -0.42, 0],
-      [9.8, tall ? 0.44 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.78, 0.72) : fit(0.42, 1.03), 0.27, -0.3, 0],
+      [8.75, tall ? 0.49 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.65, 0.66) : fit(0.41, 1.0), 0.3, -0.42, 0],
+      [9.8, tall ? 0.49 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.67, 0.68) : fit(0.42, 1.03), 0.27, -0.3, 0],
     ];
   }
   const v3 = new T.Vector3(),
@@ -536,10 +554,11 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     gl.render(scene, cam);
   }
   // Lighter mode: if frames keep coming slowly while the paper moves, draw fewer pixels, then drop the live shadows.
+  // Well above 33 ms on purpose: phones saving power cap pages at 30 frames a second, and that isn't slow.
   function pace(ms: number) {
     if (ms > 1500 || level === SHARP.length - 1) return;
     slow = slow * 0.92 + ms * 0.08;
-    if (++seen < 24 || slow < 26) return;
+    if (++seen < 24 || slow < 42) return;
     level++;
     seen = 0;
     slow = 16;
@@ -547,8 +566,6 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     if (level === SHARP.length - 1) {
       sun.castShadow = false;
     }
-    gl.setPixelRatio(Math.min(devicePixelRatio || 1, SHARP[level]));
-    gl.setSize(vw, vh, false);
     drawn = -1;
   }
   const eye = { x: 0, v: 0 },
@@ -568,21 +585,35 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       const e = 0.16,
         v = ease((s - f.a) / e) * (1 - ease((s - f.b + e) / e)),
         out = scrollY - top - goalMax;
-      f.n.style.opacity = String(out < vh ? v : 0);
-      if (f.end) f.end.style.visibility = v > 0.01 && out < vh ? "visible" : "hidden";
+      f.n.style.opacity = String(out < canvasH ? v : 0);
+      if (f.end) f.end.style.visibility = v > 0.01 && out < canvasH ? "visible" : "hidden";
       f.n.style.setProperty("--v", String(v));
       f.n.style.setProperty("--dir", s > (f.a + Math.min(f.b, 10)) / 2 ? "-1" : "1");
       f.n.style.marginTop = out > 0 ? -out + "px" : "";
       if (tall) f.n.style.marginBottom = out > 0 ? out + "px" : "";
     }
-    if (ready && s !== drawn && scrollY - top < goalMax + vh) {
+    const resting = y === goal;
+    if (!resting) {
+      clearTimeout(restTimer);
+      restTimer = 0;
+      if (sharpen(SHARP[level])) drawn = -1;
+    }
+    if (ready && s !== drawn && scrollY - top < goalMax + canvasH) {
       draw(s);
       drawn = s;
       canvas.style.opacity = "1";
       root.dataset.ready = "1";
     }
-    if (y !== goal) wake();
-    else last = 0;
+    if (!resting) wake();
+    else {
+      last = 0;
+      restTimer ||= window.setTimeout(() => {
+        restTimer = 0;
+        if (!sharpen(phone && level === 0 ? 3 : 2)) return;
+        drawn = -1;
+        wake();
+      }, 140);
+    }
   }
   function wake() {
     raf ||= requestAnimationFrame(frame);
@@ -624,6 +655,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   function stop() {
     box.abort();
     cancelAnimationFrame(raf);
+    clearTimeout(restTimer);
     scene.traverse((o) => {
       if (o instanceof T.Mesh) {
         o.geometry.dispose();

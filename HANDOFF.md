@@ -84,7 +84,9 @@ finished result (there are no client projects to show yet).
 - Everything depends only on the scroll position, so it runs backwards too. The page keeps its native scrolling.
 - **Still pictures instead of motion** (`still-1..6.webp`) for reduced motion, no JavaScript, no WebGL 2, no graphics
   chip, or if a picture fails to load. Headless browsers have no chip, so the E2E suite sees the stills.
-- **Lighter mode:** if a device draws slowly, it lowers the sharpness by itself, then stops redrawing live shadows.
+- **Sharpness:** 2x while scrolling, and one full-sharpness picture (up to 3x on phones) as soon as the scroll stops.
+- **Lighter mode:** if a device draws slowly (worse than about 24 frames a second), it goes down to 1.5x while moving, then stops redrawing live shadows. Phones in Low Power Mode cap pages at 30 frames a second; that must not count as slow.
+- **iPhone:** the canvas is taller than the screen so there is no empty strip when Safari's bar slides away; positions use the small screen height (`data-small-screen`). Safari has no canvas `filter`, so don't use it.
 - If the hero changes a lot, `design.webp`, `live.webp` and the stills (pictures of the old hero) need remaking.
 - The scroll smoothing comes from KERN, Rudra's own design plugin. three.js is MIT: keep `public/story/LICENSES.txt`.
 
@@ -176,7 +178,7 @@ new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current 
 
 ## 8. Open to-dos / ideas
 
-- [ ] Try the paper story on a real phone (only tested in desktop browsers and phone-sized windows so far).
+- [ ] Recheck the paper story on a real iPhone: the first try scrolled well but looked blurry, with a hard shadow and an empty strip at the bottom. All three are fixed but only checked in a phone-sized test window.
 - [ ] Rudra runs `supabase/site_views.sql` in Supabase; then verify the 👁 count shows on both live footers.
 - [ ] Company email + WhatsApp: replace `LINKS` in `src/data/config.ts` (currently his personal ones) when he sends them.
 - [ ] Optional custom domain (e.g. briefandbuild.in): add in Vercel → Domains, then set `NEXT_PUBLIC_SITE_URL`

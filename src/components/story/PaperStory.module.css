@@ -63,8 +63,23 @@
   inset: auto;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
+}
+/* touch browsers show the page behind their floating bars, a little past the "large" height */
+@media (pointer: coarse) {
+  .story[data-mode="live"] .pin {
+    height: calc(100lvh + 6rem);
+  }
+}
+/* measured by scene.ts: the screen height while the browser's bars are showing */
+.small {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100vh;
+  height: 100svh;
+  visibility: hidden;
 }
 .story[data-mode="live"] .canvas {
   display: block;
