@@ -84,7 +84,7 @@ finished result (there are no client projects to show yet).
 - Everything depends only on the scroll position, so it runs backwards too. The page keeps its native scrolling.
 - **Still pictures instead of motion** (`still-1..6.webp`) for reduced motion, no JavaScript, no WebGL 2, no graphics
   chip, or if a picture fails to load. Headless browsers have no chip, so the E2E suite sees the stills.
-- **Logo ending (branch `rudra/logo-ending`, not on main):** after "Live", the laptop closes and turns dark (3D, `closed()` in scene.ts), then the page's own vector tile takes over at the same spot and size (`sign()`), shrinks to the logo square, the "&" is written and "Brief" and "Build" slide out. The Start button moved from "Live" to here. The top-bar "&" rewrites itself on hover or tap (`LogoMark.module.css`); the logo's shape is unchanged. Without motion it's simply the finished logo. The paper story without this ending is `rudra/scroll-story`.
+- **Logo ending:** after "Live", the laptop closes and turns dark (3D, `closed()` in scene.ts), then the page's own vector tile takes over at the same spot and size (`sign()`), shrinks to the logo square, the "&" is written and "Brief" and "Build" slide out. The Start button moved from "Live" to here. The top-bar "&" rewrites itself on hover or tap (`LogoMark.module.css`); the logo's shape is unchanged. Without motion it's simply the finished logo. The version without this ending is commit `f4c2db4`.
 - **Sharpness:** 2x while scrolling (2.5x on phones), and one full-sharpness picture (up to 3x) as soon as the scroll stops. Ordinary laptop screens are drawn at up to twice their pixels. The pictures on the paper are 2160 px wide, captured at 1.5x, saved with sharp colour edges (sharp's `smartSubsample`); the shader reads a finer copy (`SHARPER`). Don't shrink them back to 1440: that was the blur.
 - **Lighter mode:** if a device draws slowly (worse than about 24 frames a second), it goes down to 1.75x and then 1.5x while moving, and stops redrawing live shadows. Phones in Low Power Mode cap pages at 30 frames a second; that must not count as slow.
 - **iPhone:** the canvas is taller than the screen so there is no empty strip when Safari's bar slides away; positions use the small screen height (`data-small-screen`). Safari has no canvas `filter`, so don't use it.
@@ -152,7 +152,7 @@ old `RESEND_API_KEY` / `RESEND_FROM_EMAIL` in Vercel (unused now).
    trailers; old branches deleted. GitHub's Contributors box may lag a day before it drops "claude".
 9. 👁 view counter built for both sites (section 7). Merged 19 Dec (Freelance #7, Portfolio #3).
 10. This handoff added (Freelance #8). The Portfolio README links here (no CLAUDE.md in either repo, on purpose).
-11. Paper scroll story (section 3a) built on branch `rudra/scroll-story`, 28 Dec. Waiting for Rudra's "merge".
+11. Paper scroll story (section 3a) with the logo ending, merged to main on 29 Dec after Rudra's "merge" (PR #10). The site before it is commit `a0b87fd`.
 
 All PRs so far are merged. Note: Freelance `main` history was rewritten once more after 15 Dec (same content,
 new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current `origin/main`.
