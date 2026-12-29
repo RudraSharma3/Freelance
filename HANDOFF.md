@@ -1,7 +1,7 @@
 # Handoff: Brief & Build site + Rudra's Portfolio
 
 Everything a new assistant (or person) needs to continue this work. Read it fully before changing anything.
-Last updated: 21 Dec 2026.
+Last updated: 28 Dec 2026.
 
 > Both repos are **public**. Never commit secrets, passwords, API keys or `.env` files, and never paste them into docs.
 
@@ -15,7 +15,7 @@ Last updated: 21 Dec 2026.
 | Repo | github.com/RudraSharma3/Freelance | github.com/RudraSharma3/Portfolio |
 | Live | https://freelance-kappa-orpin.vercel.app | https://rudrasharma3.github.io/Portfolio/ |
 | Hosting | Vercel, auto-deploys `main`; every branch push gets a preview | GitHub Pages from `main` (root) |
-| Stack | Next.js 16.3 App Router, React 19, Tailwind v4, framer-motion, TypeScript | Plain HTML, CSS, JS. No build step |
+| Stack | Next.js 16.3 App Router, React 19, Tailwind v4, framer-motion, three.js, TypeScript | Plain HTML, CSS, JS. No build step |
 | Docs | This file, `README.md` | `README.md` in that repo |
 
 The Portfolio links to the freelance site, and its view counter uses this repo's API (section 7).
@@ -61,7 +61,7 @@ The Portfolio links to the freelance site, and its view counter uses this repo's
 - **Fonts:** Bricolage Grotesque (display) + Inter (body), via `next/font/google` in `src/app/layout.tsx`.
 - **Layout:** left-aligned, numbered sections, an "On this page" list in the hero. He chose this over a centered layout.
   He disliked heavy white space; spacing was tightened on purpose (`.section` padding `clamp(3.5rem, 7vw, 5.5rem)`).
-- **Logo:** an ampersand mark (`src/components/site/LogoMark.tsx`, dark rounded square, vermilion "&"). Static,
+- **Logo:** an ampersand mark (`src/components/site/LogoMark.tsx`, dark rounded square, vermilion "&"). Still at rest,
   small tilt on hover. Used as favicon (`src/app/icon.svg`, `apple-icon.png`, `favicon.ico`), in nav, footer and
   the share image `public/images/og.png`.
 - **Footer:** one compact row (brand + tagline left, inline links right), thin bottom bar with ©, 👁 view count and
@@ -69,9 +69,27 @@ The Portfolio links to the freelance site, and its view counter uses this repo's
 - **Work section** is hidden until there are real client case studies (`src/data/caseStudies.ts` is empty on purpose).
 
 ### Page order (`src/app/page.tsx`)
-Opening (hero) → Brief ("What are you trying to solve?", `#start-here`) → Services (4 chapters) → Proof
+Opening (hero) → **paper story** (section 3a) → Brief ("What are you trying to solve?", `#start-here`) → Services (4 chapters) → Proof
 ("What every project gets", `#standards`) → Studio (6 disciplines, `#studio`) → Work (hidden) → Process (7 steps)
 → ProjectIntake (form, `#start`) → Finale (contact, `#contact`) → Footer.
+
+### 3a. The paper story (top of the page)
+One sheet of paper, driven by the scroll: a crumpled ball (the client's problem) opens, its creases straighten into
+the plan, it fills with the design, three bugs get circled red and turn green, and it folds into a laptop showing
+this website. Rudra chose this idea over a "messy desk" story, for business clients, with our own site as the
+finished result (there are no client projects to show yet).
+- `src/components/story/PaperStory.tsx`: wraps `Opening`, holds the lines and their timing (`SCENES`, in screens
+  scrolled). `scene.ts`: the drawing (three.js, loaded after the page has settled). `sheet.json`: the paper's folds
+  and where each plan line starts. Pictures: `public/story/` (about 0.7 MB; all text in them is ours).
+- Everything depends only on the scroll position, so it runs backwards too. The page keeps its native scrolling.
+- **Still pictures instead of motion** (`still-1..6.webp`) for reduced motion, no JavaScript, no WebGL 2, no graphics
+  chip, or if a picture fails to load. Headless browsers have no chip, so the E2E suite sees the stills.
+- **Logo ending:** after "Live", the laptop closes and turns dark (3D, `closed()` in scene.ts), then the page's own vector tile takes over at the same spot and size (`sign()`), shrinks to the logo square, the "&" is written and "Brief" and "Build" slide out. The Start button moved from "Live" to here. The top-bar "&" rewrites itself on hover or tap (`LogoMark.module.css`); the logo's shape is unchanged. Without motion it's simply the finished logo. The version without this ending is commit `f4c2db4`.
+- **Sharpness:** 2x while scrolling (2.5x on phones), and one full-sharpness picture (up to 3x) as soon as the scroll stops. Ordinary laptop screens are drawn at up to twice their pixels. The pictures on the paper are 2160 px wide, captured at 1.5x, saved with sharp colour edges (sharp's `smartSubsample`); the shader reads a finer copy (`SHARPER`). Don't shrink them back to 1440: that was the blur.
+- **Lighter mode:** if a device draws slowly (worse than about 24 frames a second), it goes down to 1.75x and then 1.5x while moving, and stops redrawing live shadows. Phones in Low Power Mode cap pages at 30 frames a second; that must not count as slow.
+- **iPhone:** the canvas is taller than the screen so there is no empty strip when Safari's bar slides away; positions use the small screen height (`data-small-screen`). Safari has no canvas `filter`, so don't use it.
+- If the hero changes a lot, `design.webp`, `live.webp` and the stills (pictures of the old hero) need remaking.
+- The scroll smoothing comes from KERN, Rudra's own design plugin. three.js is MIT: keep `public/story/LICENSES.txt`.
 
 ### Where content lives
 - `src/data/config.ts`: `SITE` (name, tagline, role, description, url) and `LINKS` (email, WhatsApp).
@@ -134,6 +152,7 @@ old `RESEND_API_KEY` / `RESEND_FROM_EMAIL` in Vercel (unused now).
    trailers; old branches deleted. GitHub's Contributors box may lag a day before it drops "claude".
 9. 👁 view counter built for both sites (section 7). Merged 19 Dec (Freelance #7, Portfolio #3).
 10. This handoff added (Freelance #8). The Portfolio README links here (no CLAUDE.md in either repo, on purpose).
+11. Paper scroll story (section 3a) with the logo ending, merged to main on 29 Dec after Rudra's "merge" (PR #10). The site before it is commit `a0b87fd`.
 
 All PRs so far are merged. Note: Freelance `main` history was rewritten once more after 15 Dec (same content,
 new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current `origin/main`.
@@ -160,6 +179,7 @@ new commit IDs, `CLAUDE.md` removed on purpose). Always branch from the current 
 
 ## 8. Open to-dos / ideas
 
+- [ ] Recheck the paper story on a real iPhone: the first try scrolled well but looked blurry, with a hard shadow and an empty strip at the bottom. A second try was still a bit soft on phone and laptop, so the pictures were redone sharper. All of it is fixed but only checked in a phone-sized test window.
 - [ ] Rudra runs `supabase/site_views.sql` in Supabase; then verify the 👁 count shows on both live footers.
 - [ ] Company email + WhatsApp: replace `LINKS` in `src/data/config.ts` (currently his personal ones) when he sends them.
 - [ ] Optional custom domain (e.g. briefandbuild.in): add in Vercel → Domains, then set `NEXT_PUBLIC_SITE_URL`

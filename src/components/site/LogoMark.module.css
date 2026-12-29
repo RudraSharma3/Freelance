@@ -1,0 +1,36 @@
+/* At rest only the plain "&" shows. On hover or tap a second copy is drawn stroke by stroke, then hands back. */
+.pen {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 11;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+}
+.drawn {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.group):hover .pen {
+    animation: write 0.85s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  :global(.group):hover .drawn {
+    visibility: visible;
+  }
+  :global(.group):hover .still {
+    animation: wait 0.85s linear;
+  }
+}
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes wait {
+  0%,
+  99% {
+    opacity: 0;
+  }
+}

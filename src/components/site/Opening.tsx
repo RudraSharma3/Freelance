@@ -14,10 +14,11 @@ const CONTENTS = [
   ["Start a project", "#start"],
 ];
 
-/** First screen. Plays its sequence once on load: label, headline, a line drawing in, then the rest. */
+/** First screen. Plays its sequence once on load: label, headline, a line drawing in, then the rest.
+ *  Its background and the paper beside the headline come from PaperStory, which wraps it. */
 export default function Opening() {
   return (
-    <section id="top" className="ombre-hero relative flex min-h-svh flex-col justify-center pb-20 pt-28">
+    <section id="top" className="relative flex min-h-svh flex-col justify-center pb-20 pt-28">
       <div className="wrap">
         <p className="eyebrow rise text-balance" style={d(0.3)}>
           Independent design &amp; engineering studio
@@ -63,7 +64,7 @@ export default function Opening() {
             </div>
           </div>
 
-          <nav aria-label="On this page" className="rise hidden lg:block" style={d(1.6)}>
+          <nav data-contents aria-label="On this page" className="rise hidden lg:block" style={d(1.6)}>
             <p className="eyebrow mb-4">On this page</p>
             {CONTENTS.map(([label, href], i) => (
               <a
