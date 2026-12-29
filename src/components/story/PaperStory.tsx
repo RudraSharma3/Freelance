@@ -142,7 +142,7 @@ export default function PaperStory({ children }: { children: ReactNode }) {
           >
             {/* Only shown when nothing moves; hidden pictures with loading="lazy" are never downloaded. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/story/still-${i + 1}.webp`} alt={s.alt} width={900} height={900} loading="lazy" />
+            <img src={`/story/still-${i + 1}.webp`} alt={s.alt} width={1800} height={1800} loading="lazy" />
             <figcaption>
               <p className="eyebrow">{s.label}</p>
               <h2 className="font-display font-bold">{s.line}</h2>

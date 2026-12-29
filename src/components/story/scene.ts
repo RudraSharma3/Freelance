@@ -151,20 +151,21 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
         `vM=position.xy/vec2(${W}.,${H})+.5; vec3 transformed=paper(position); vAo=mix(1.,smoothstep(.42,.86,length(transformed)),smoothstep(.35,.9,uC));`,
       );
   };
+  // SHARPER: read the pictures from a finer copy than the graphics chip would pick, or small words turn soft
   const paper = new T.MeshLambertMaterial({ side: T.DoubleSide, flatShading: true });
   paper.onBeforeCompile = (sh) => {
     bend(sh);
     sh.fragmentShader =
-      `varying vec2 vM; varying float vAo; float rnd(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); } float grain(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y); } uniform sampler2D tBrief,tPlan,tBug,tLive,tKeys,tOrder,tInk,tCrease; uniform float uC,uPlan,uDesign,uInk,uFix,uInkOff,uLap,uGlow,uWrinkle; vec3 flatC;\n` +
+      `#define SHARPER -.7\nvarying vec2 vM; varying float vAo; float rnd(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); } float grain(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y); } uniform sampler2D tBrief,tPlan,tBug,tLive,tKeys,tOrder,tInk,tCrease; uniform float uC,uPlan,uDesign,uInk,uFix,uInkOff,uLap,uGlow,uWrinkle; vec3 flatC;\n` +
       sh.fragmentShader
         .replace(
           "#include <map_fragment>",
           `
       vec2 px=vM*vec2(1440.,1872.); vec2 q=abs(px-vec2(720.,936.))-vec2(720.,936.)+34.*uLap; if(uLap>0.&&length(max(q,0.))>34.*uLap) discard;
       vec3 order=texture2D(tOrder,vM).rgb, ink=texture2D(tInk,vM).rgb;
-      vec3 c=mix(mix(texture2D(tBrief,vM).rgb,vec3(.98,.975,.96),smoothstep(.55,1.,uC)*.3),texture2D(tPlan,vM).rgb,uPlan);
-      c=mix(c,texture2D(tBug,vM).rgb,smoothstep(order.r,order.r+.06,uDesign*1.07));
-      c=mix(c,texture2D(tLive,vM.y>.5?mix(vM,vec2((px.x-24.)/1392.,.5+(px.y-960.)/1776.),uLap):vM).rgb,smoothstep(order.g-.02,order.g+.05,uFix*1.05)*step(.001,uFix));
+      vec3 c=mix(mix(texture2D(tBrief,vM,SHARPER).rgb,vec3(.98,.975,.96),smoothstep(.55,1.,uC)*.3),texture2D(tPlan,vM,SHARPER).rgb,uPlan);
+      c=mix(c,texture2D(tBug,vM,SHARPER).rgb,smoothstep(order.r,order.r+.06,uDesign*1.07));
+      c=mix(c,texture2D(tLive,vM.y>.5?mix(vM,vec2((px.x-24.)/1392.,.5+(px.y-960.)/1776.),uLap):vM,SHARPER).rgb,smoothstep(order.g-.02,order.g+.05,uFix*1.05)*step(.001,uFix));
       float third=vM.y>.7?.12:(vM.y>.5?.45:.78), good=smoothstep(third,third+.08,uFix);
       float mark=smoothstep(.25,.7,ink.r)*(1.-smoothstep(uInk*1.04-.02,uInk*1.04,ink.g+.001))*(1.-uInkOff);
       vec3 pen=mix(vec3(.72,.03,.015),vec3(.014,.2,.075),good); c=mix(c,pen,mark);
@@ -397,12 +398,14 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
 
   // where the object sits: [screen, x, y, height as part of the view, tilt x, turn y, roll z]
   // sharpness while moving, per level of the lighter mode. At rest the picture is always redrawn sharp.
-  const SHARP = [2, 1.5, 1.5];
+  // Ordinary screens (below 2x) get up to twice their own pixels, which the browser averages: small words stay clear.
+  const SHARP = [phone ? 2.5 : 2, 1.75, 1.5];
   let ratio = 0,
     canvasH = 1,
     restTimer = 0;
   function sharpen(want: number) {
-    const next = Math.min(devicePixelRatio || 1, want);
+    const dpr = devicePixelRatio || 1,
+      next = Math.min(dpr < 2 ? dpr * 2 : dpr, want);
     if (next === ratio) return false;
     ratio = next;
     gl.setPixelRatio(ratio);
@@ -609,7 +612,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       last = 0;
       restTimer ||= window.setTimeout(() => {
         restTimer = 0;
-        if (!sharpen(phone && level === 0 ? 3 : 2)) return;
+        if (!sharpen(level === 0 ? 3 : 2)) return;
         drawn = -1;
         wake();
       }, 140);
