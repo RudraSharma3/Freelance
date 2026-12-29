@@ -1,7 +1,7 @@
 /**
  * One sheet of paper, driven only by the scroll: a crumpled ball opens, its
- * creases become the plan, it fills with the design, the bugs get fixed, and
- * it folds into a laptop. Everything is a function of `s` (screens scrolled),
+ * creases become the plan, it fills with the design, the bugs get fixed, it
+ * folds into a laptop, and the laptop closes into the logo. Everything is a function of `s` (screens scrolled),
  * so scrolling back up reverses it. Loaded lazily by PaperStory.tsx.
  *
  * The page keeps its native scrolling; `follow` (from KERN's story.js) only
@@ -13,8 +13,8 @@ import sheetData from "./sheet.json";
 type Net = { p: number[][]; t: number[] };
 const { planes, moves, nets } = sheetData as { planes: number[][]; moves: number[][]; nets: Net[] };
 
-/** Where the story ends, in screens: its height in PaperStory.module.css (10.8) minus the pinned one. */
-const LAST = 9.8;
+/** Where the story ends, in screens: its height in PaperStory.module.css (13.2) minus the pinned one. */
+const LAST = 12.2;
 const W = 3;
 const H = 3.9;
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -46,6 +46,8 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   const canvas = $("canvas") as HTMLCanvasElement,
     pin = $("[data-pin]"),
     warm = $("[data-warm]"),
+    logo = $("[data-logo]"),
+    cell = $("[data-cell]"),
     figs = [...root.querySelectorAll<HTMLElement>("figure")].map((n) => ({
       n,
       a: Number(n.dataset.in),
@@ -125,6 +127,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     uInkOff: { value: 0 },
     uLap: { value: 0 },
     uGlow: { value: 0 },
+    uOff: { value: 0 },
     uWrinkle: { value: 1 },
     uPlanes: { value: planes.map((p) => new T.Vector4(p[0], p[1], p[2], p[3])) },
   };
@@ -156,7 +159,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   paper.onBeforeCompile = (sh) => {
     bend(sh);
     sh.fragmentShader =
-      `#define SHARPER -.7\nvarying vec2 vM; varying float vAo; float rnd(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); } float grain(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y); } uniform sampler2D tBrief,tPlan,tBug,tLive,tKeys,tOrder,tInk,tCrease; uniform float uC,uPlan,uDesign,uInk,uFix,uInkOff,uLap,uGlow,uWrinkle; vec3 flatC;\n` +
+      `#define SHARPER -.7\nvarying vec2 vM; varying float vAo; float rnd(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); } float grain(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y); } uniform sampler2D tBrief,tPlan,tBug,tLive,tKeys,tOrder,tInk,tCrease; uniform float uC,uPlan,uDesign,uInk,uFix,uInkOff,uLap,uGlow,uWrinkle,uOff; vec3 flatC;\n` +
       sh.fragmentShader
         .replace(
           "#include <map_fragment>",
@@ -173,7 +176,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       if(vM.y<.5) c=mix(c,texture2D(tKeys,vec2(vM.x,vM.y*2.)).rgb,uLap);
       if(!gl_FrontFacing) c=mix(vec3(.96,.95,.93),vec3(.8,.79,.76),uLap);
       float cr=texture2D(tCrease,vM).b*uWrinkle*(1.-uC); c*=1.-cr*.13; float g=grain(px*.45)*.6+grain(px*vec2(.09,.16))*.4; c*=1.-(1.-uLap)*(1.-uGlow)*.075*(g-.35); c*=mix(vec3(.76,.72,.69),vec3(1.),vAo); vec2 e=min(px,vec2(1440.,1872.)-px); if(uLap>0.&&vM.y>.5){ float b=min(min(e.x,e.y),px.y-936.); c=mix(c,vec3(.012),uLap*(1.-smoothstep(20.,22.,b))); }
-      flatC=c; diffuseColor.rgb*=c;`,
+      c=mix(c,vec3(.008,.008,.0103),uOff); flatC=c; diffuseColor.rgb*=c;`,
         )
         .replace(
           "#include <normal_fragment_maps>",
@@ -415,6 +418,8 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
   let level = 0,
     slow = 16,
     seen = 0;
+  /** The closed laptop on screen, in pixels, and the logo tile it turns into. */
+  const slab = { w: 1, h: 1, tile: 1 };
   let keys: number[][] = [],
     vw = 1,
     vh = 1,
@@ -476,8 +481,25 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       [7.75, R, y, S * 1.08, 0, -0.04, 0],
       [8.75, tall ? 0.49 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.65, 0.66) : fit(0.41, 1.0), 0.3, -0.42, 0],
       [9.8, tall ? 0.49 : 0.645, tall ? 0.47 : 0.6, tall ? fit(0.67, 0.68) : fit(0.42, 1.03), 0.27, -0.3, 0],
+      closed(),
     ];
   }
+  // Closed and seen straight on, the laptop sits exactly where the logo tile takes over.
+  function closed() {
+    const c = cell.getBoundingClientRect(),
+      f = logo.getBoundingClientRect();
+    slab.tile = cell.offsetWidth;
+    slab.w = tall ? 0.66 * vw : Math.min(0.32 * vw, 0.62 * vh);
+    slab.h = (slab.w * (H / 2 + 0.004)) / (W + 0.004);
+    // the closed back is a little nearer than the sheet, so perspective makes it `near` times bigger
+    const q = (slab.w * VH) / vh / (W + 0.004),
+      size = (q * D) / (D + 0.105 * q),
+      near = D / (D - 0.105 * size),
+      y = (0.5 - (c.top - f.top + c.height / 2) / vh) * VH;
+    return [10.45, 0.5, 0.5 - (y / near - (H / 4 - 0.35) * size) / VH, (size * H) / VH, 0, 0, 0];
+  }
+  const pale = new T.Color(0xe9e7e0),
+    ink = new T.Color(0x16161a);
   const v3 = new T.Vector3(),
     eX = new T.Vector3(1, 0, 0),
     qa = new T.Quaternion(),
@@ -499,7 +521,8 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     const c = 1 - span(s, 1.75, 2.85),
       lap = span(s, 7.95, 8.7),
       lift = span(s, 8.1, 8.9),
-      tilt = 0.24 * lap;
+      shut = span(s, 9.85, 10.4),
+      tilt = 0.24 * lap * (1 - shut);
     u.uC.value = c;
     u.uWrinkle.value = 1 - 0.62 * span(s, 3.4, 4.2) - 0.3 * span(s, 4.6, 5.3) - 0.08 * lap;
     u.uPlan.value = span(s, 3.55, 4.05);
@@ -507,11 +530,16 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     u.uInk.value = clamp((s - 6.1) / 0.75);
     u.uFix.value = clamp((s - 6.95) / 0.5);
     u.uInkOff.value = span(s, 7.8, 8.02);
-    u.uFold.value = (Math.PI / 2 - 0.24) * lap + 0;
+    u.uFold.value = (Math.PI / 2 - 0.24) * lap + (Math.PI / 2 + 0.24) * shut;
+    u.uOff.value = span(s, 9.8, 10.15);
+    metal.color.lerpColors(pale, ink, span(s, 9.95, 10.35));
+    // from here on the logo is drawn by the page itself (see `sign`)
+    world.visible = s < 10.6;
     u.uLap.value = span(s, 7.93, 8.2);
     u.uGlow.value = span(s, 4.7, 5.6) * 0.55 + lap * 0.45;
     const body = span(s, 8.17, 8.5);
     lid.visible = hinge.visible = body > 0.001;
+    caps.visible = shut < 0.8;
     lid.scale.z = hinge.scale.z = Math.max(0.001, body);
     hinge.rotation.x = -u.uFold.value;
     lid.position.z = -0.048 * body;
@@ -525,7 +553,7 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       lm.opacity = 1 - span(s, 5, 5.5);
     }
     // phone: from flat on the sheet to standing in front
-    pm.visible = s > 7.97;
+    pm.visible = s > 7.97 && s < 10.24;
     if (pm.visible) {
       const f = u.uFold.value;
       v3.set(px, py * Math.cos(f), -py * Math.sin(f) + 0.006).applyAxisAngle(eX, -tilt);
@@ -540,14 +568,18 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
       qa.setFromAxisAngle(eX, -f - tilt);
       qb.setFromEuler(new T.Euler(-0.1, -0.06, 0));
       pm.quaternion.slerpQuaternions(qa, qb, lift);
+      // and slips behind the laptop as it closes
+      const hide = span(s, 9.8, 10.2);
+      pm.position.lerp(v3.set(0.6, 0.55, -0.5), hide);
+      pm.scale.multiplyScalar(1 - 0.35 * hide);
     }
     bm.opacity = 0.34 * span(s, 2.3, 2.9) * (1 - span(s, 7.9, 8.3));
     back.visible = bm.opacity > 0.001;
     const early = s < 5;
-    floor.visible = s < 2.4 || s > 8;
+    floor.visible = s < 2.4 || (s > 8 && s < 10.4);
     floor.position.y = early ? -0.7 : -0.46;
     floor.rotation.set(-Math.PI / 2, 0, 0);
-    fm.opacity = early ? 0.2 * (1 - span(s, 1.8, 2.3)) : 0.24 * span(s, 8.2, 8.8);
+    fm.opacity = early ? 0.2 * (1 - span(s, 1.8, 2.3)) : 0.24 * span(s, 8.2, 8.8) * (1 - shut);
     if (early) {
       world.rotation.set(0, 0, 0);
       mesh.rotation.set(k[4] * c, k[5] * c, k[6] * c);
@@ -555,6 +587,19 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
     } else mesh.rotation.set(0, 0, 0);
     warm.style.opacity = (span(s, 6, 8.8) * 0.9 + span(s, 1, 4) * 0.1).toFixed(3);
     gl.render(scene, cam);
+  }
+  /** The logo: the closed laptop's outline shrinks to the tile, the "&" is written, the words slide out from behind. */
+  function sign(s: number) {
+    const m = span(s, 10.6, 11.05),
+      set = (k: string, v: string | number) => logo.style.setProperty("--" + k, String(v));
+    set("tile-w", mix(slab.w, slab.tile, m) + "px");
+    set("tile-h", mix(slab.h, slab.tile, m) + "px");
+    set("tile-r", mix(slab.w * 0.027, slab.tile * 0.219, m) + "px");
+    const pen = clamp((s - 10.95) / 0.5);
+    set("pen", pen);
+    set("whole", pen === 1 ? 1 : 0);
+    set("word", span(s, 11.25, 11.65));
+    set("say", span(s, 11.5, 11.8));
   }
   // Lighter mode: if frames keep coming slowly while the paper moves, draw fewer pixels, then drop the live shadows.
   // Well above 33 ms on purpose: phones saving power cap pages at 30 frames a second, and that isn't slow.
@@ -589,11 +634,12 @@ export function startStory(root: HTMLElement, onFail: () => void, noChip: RegExp
         v = ease((s - f.a) / e) * (1 - ease((s - f.b + e) / e)),
         out = scrollY - top - goalMax;
       f.n.style.opacity = String(out < canvasH ? v : 0);
-      if (f.end) f.end.style.visibility = v > 0.01 && out < canvasH ? "visible" : "hidden";
+      if (f.end) f.end.style.visibility = s > 11.55 && out < canvasH ? "visible" : "hidden";
       f.n.style.setProperty("--v", String(v));
       f.n.style.setProperty("--dir", s > (f.a + Math.min(f.b, 10)) / 2 ? "-1" : "1");
       f.n.style.marginTop = out > 0 ? -out + "px" : "";
-      if (tall) f.n.style.marginBottom = out > 0 ? out + "px" : "";
+      if (f.n === logo) sign(s);
+      else if (tall) f.n.style.marginBottom = out > 0 ? out + "px" : "";
     }
     const resting = y === goal;
     if (!resting) {

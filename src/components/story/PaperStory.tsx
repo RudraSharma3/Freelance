@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { AMP, AMP_PEN } from "@/components/site/LogoMark";
 import StartButton from "@/components/site/StartButton";
+import { SITE } from "@/data/config";
 import styles from "./PaperStory.module.css";
 
 /** `at` is when the line shows, in screens scrolled. `side` is where it sits on wide screens. */
@@ -42,7 +44,7 @@ const SCENES = [
     alt: "Three bugs circled on the design, now fixed and ticked in green",
   },
   {
-    at: [8.75, 99],
+    at: [8.75, 9.95],
     side: "l",
     label: "Live",
     line: "Brief to build. You’re on it now.",
@@ -146,17 +148,37 @@ export default function PaperStory({ children }: { children: ReactNode }) {
             <figcaption>
               <p className="eyebrow">{s.label}</p>
               <h2 className="font-display font-bold">{s.line}</h2>
-              {i === SCENES.length - 1 && (
-                <StartButton size="lg" from="story" className={styles.button}>
-                  Start a project
-                  <span className="transition-transform group-hover:translate-x-1" aria-hidden>
-                    →
-                  </span>
-                </StartButton>
-              )}
             </figcaption>
           </figure>
         ))}
+        {/* The ending: the closed laptop becomes the logo. Drawn as vectors, so it's sharp on every screen. */}
+        <figure data-logo data-in={10.42} data-out={99} className={styles.logo}>
+          <span className="sr-only">{SITE.name}</span>
+          <div className={`${styles.lockup} font-display font-bold`} aria-hidden>
+            <span className={styles.brief}>Brief</span>
+            <span data-cell className={styles.cell}>
+              <span className={styles.tile}>
+                <svg viewBox="0 0 64 64">
+                  <mask id="story-pen" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                    <path className={styles.pen} d={AMP_PEN} pathLength={1} />
+                  </mask>
+                  <path className={styles.amp} d={AMP} mask="url(#story-pen)" />
+                  <path className={`${styles.amp} ${styles.whole}`} d={AMP} />
+                </svg>
+              </span>
+            </span>
+            <span className={styles.build}>Build</span>
+          </div>
+          <figcaption>
+            <p>{SITE.tagline}</p>
+            <StartButton size="lg" from="story" className={styles.button}>
+              Start a project
+              <span className="transition-transform group-hover:translate-x-1" aria-hidden>
+                →
+              </span>
+            </StartButton>
+          </figcaption>
+        </figure>
       </div>
     </div>
   );

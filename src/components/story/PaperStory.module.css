@@ -40,11 +40,85 @@
 .button {
   margin-top: 1.75rem;
 }
+/* the ending: Brief [&] Build. scene.ts moves it through the --variables; without them it's simply finished. */
+.lines .logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.75rem, 5vh, 3.25rem);
+  text-align: center;
+}
+.lockup {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.2em;
+  font-size: min(14.2vw, 9.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.brief,
+.build {
+  opacity: var(--word, 1);
+}
+.brief {
+  text-align: right;
+  transform: translateX(calc((1 - var(--word, 1)) * 1.1em));
+}
+.build {
+  text-align: left;
+  transform: translateX(calc((1 - var(--word, 1)) * -1.1em));
+}
+.cell {
+  position: relative;
+  z-index: 1;
+  width: 1.16em;
+  height: 1.16em;
+}
+.tile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--tile-w, 100%);
+  height: var(--tile-h, 100%);
+  border-radius: var(--tile-r, 21.9%);
+  background: #16161a;
+  transform: translate(-50%, -50%);
+}
+.tile svg {
+  width: 1.16em;
+  height: 1.16em;
+}
+.amp {
+  fill: #c93d1b;
+}
+.whole {
+  opacity: var(--whole, 1);
+}
+.pen {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 11;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--pen, 1));
+}
+.logo figcaption {
+  opacity: var(--say, 1);
+  transform: translateY(calc((1 - var(--say, 1)) * 18px));
+}
+.logo figcaption p {
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  text-wrap: balance;
+}
 @media (min-width: 768px) {
   .lines {
     padding-inline: 2.5rem;
   }
-  .lines figure {
+  .lines figure:not(.logo) {
     grid-template-columns: 1fr 1fr;
   }
   .left img {
@@ -54,8 +128,8 @@
 
 /* The moving story: a pinned canvas, with the first screen scrolling away over it. */
 .story[data-mode="live"] {
-  height: 1080vh;
-  height: 1080svh;
+  height: 1320vh;
+  height: 1320svh;
 }
 .story[data-mode="live"] .pin {
   position: sticky;
@@ -131,7 +205,7 @@
   pointer-events: auto;
 }
 @media (min-aspect-ratio: 1/1) {
-  .story[data-mode="live"] .lines figure:last-child h2 {
+  .story[data-mode="live"] .lines figure:nth-last-child(2) h2 {
     font-size: clamp(2.2rem, 4vw, 3.7rem);
   }
 }
@@ -145,11 +219,20 @@
     width: auto;
     transform: translateY(calc((1 - var(--v, 0)) * 18px * var(--dir, 1)));
   }
-  .story[data-mode="live"] .lines figure:not(:last-child) figcaption {
+  .story[data-mode="live"] .lines figure:not(.logo) figcaption {
     min-height: 7.6rem;
   }
   .story[data-mode="live"] .lines h2 {
     margin-top: 0.75rem;
     font-size: clamp(2.1rem, 9.4vw, 4rem);
   }
+}
+/* the ending fills the small screen height, on every shape of screen */
+.story[data-mode="live"] .lines .logo {
+  display: flex;
+  inset: 0 0 auto;
+  width: auto;
+  height: 100vh;
+  height: 100svh;
+  transform: none;
 }
